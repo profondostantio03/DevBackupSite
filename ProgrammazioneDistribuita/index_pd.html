@@ -32,12 +32,31 @@
         code {
             font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
         }
-        p code, li code {
+        p code, li code, td code {
             background: rgba(59, 130, 246, 0.12);
             color: #1d4ed8;
             padding: 2px 6px;
             border-radius: 4px;
             font-size: 0.9em;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .notes-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.92em;
+        }
+        .notes-table th, .notes-table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        .notes-table th {
+            background: rgba(59, 130, 246, 0.12);
         }
     </style>
 </head>
@@ -55,7 +74,7 @@
         </div>
 
         <div class="search-container">
-            <input type="text" id="searchInput" onkeyup="filterNotes()" placeholder="Cerca argomento (es. RMI, Thread, Socket, CDI)...">
+            <input type="text" id="searchInput" onkeyup="filterNotes()" placeholder="Cerca argomento (es. RMI, Thread, JPA, EJB, JMS, MDB)...">
         </div>
 
         <div class="page-header">
@@ -63,13 +82,17 @@
                 ⬅ Categorie
             </button>
             <h2 id="pageTitle">Macro Aree</h2>
-            <button id="qaBtn" class="help-btn" onclick="openQaModal()" title="Domande Ripasso Orale">❓</button>
+            <div class="header-actions">
+                <button id="codeSimBtn" class="help-btn" onclick="openCodeSimModal()" title="Simulazioni Parte di Codice">💻</button>
+                <button id="qaBtn" class="help-btn" onclick="openQaModal()" title="Domande Ripasso Orale">❓</button>
+            </div>
         </div>
         
         <div id="math-grid" class="flashcard-grid"></div>
 
     </main>
 
+    <!-- MODALE DETTAGLIO ARGOMENTO -->
     <div id="topicModal" class="modal-overlay" onclick="closeModal(event)">
         <div class="modal-content glass-panel">
             <span class="close-modal" onclick="closeModal(event)">&times;</span>
@@ -78,6 +101,7 @@
         </div>
     </div>
 
+    <!-- MODALE MODIFICA CATEGORIA -->
     <div id="editModal" class="modal-overlay" onclick="closeEditModal(event)" style="display:none;">
         <div class="modal-content glass-panel" style="max-width: 400px; text-align: left;">
             <span class="close-modal" onclick="closeEditModal(event)">&times;</span>
@@ -98,10 +122,700 @@
         </div>
     </div>
 
+    <!-- MODALE SIMULAZIONI PARTE DI CODICE (💻) -->
+    <div id="codeSimModal" class="modal-overlay" onclick="closeCodeSimModal(event)" style="display:none;">
+        <div class="modal-content glass-panel" style="max-width: 900px; text-align: left;">
+            <span class="close-modal" onclick="closeCodeSimModal(event)">&times;</span>
+            <h2 style="margin-top:0; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px;">💻 Simulazioni Parte di Codice - PD</h2>
+            <p style="color: #64748b; font-size: 0.92em;">Area dedicata agli esercizi pratici di esame e alle simulazioni complete (RMI, CDI, EJB + JPA, JMS + MDB).</p>
+
+            <div id="codeSimBody" style="margin-top: 20px;">
+
+                <!-- ========================================================= -->
+                <!-- SIMULAZIONE 1: VACCINI CAMPANIA (STEP BY STEP)            -->
+                <!-- ========================================================= -->
+                <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #8b5cf6;">
+                    💻 Simulazione 1: Piano Vaccinale Campania (JPA, EJB, JMS, MDB &amp; Eventi CDI) <span class="toggle-icon">▼</span>
+                </h3>
+                <div class="qa-section-content" style="display: none;">
+                    <div style="border-left: 4px solid #8b5cf6; padding-left: 15px; margin-bottom: 25px;">
+                        <p><b>Struttura Progetto NetBeans:</b> <code>EsameEAR</code> (Enterprise Application) con modulo <code>EsameEJB</code> (entità, interfacce, bean, singleton, MDB, observer) e modulo <code>EsameClient</code> (Application Client).<br>
+                        <b>Punteggi traccia:</b> Parte A (JPA + EJB, 12 pt) &bull; Parte B (JMS + MDB + Eventi, 10 pt) &bull; Parte C (Teoria JMS, 8 pt).</p>
+
+                        <hr>
+                        <p><b>Passo 1 — Entità <code>Individuo</code> (<code>EsameEJB</code>):</b><br>
+                        Richiede costruttore vuoto per JPA, <code>Serializable</code> per il passaggio remoto e <code>@NamedQueries</code> (JPQL lavora sui nomi dei campi Java, es. <code>i.covid</code>).</p>
+<pre><code>package esame;
+
+import java.io.Serializable;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
+
+@Entity
+@NamedQueries({
+    @NamedQuery(name = "Individuo.findAll",
+                query = "SELECT i FROM Individuo i"),
+    @NamedQuery(name = "Individuo.findByCategoria",
+                query = "SELECT i FROM Individuo i WHERE i.categoria = :categoria"),
+    @NamedQuery(name = "Individuo.findByEta",
+                query = "SELECT i FROM Individuo i WHERE i.eta = :eta"),
+    @NamedQuery(name = "Individuo.findByCovid",
+                query = "SELECT i FROM Individuo i WHERE i.covid = :covid")
+})
+public class Individuo implements Serializable {
+
+    @Id
+    private int id;
+    private String cognome;
+    private String nome;
+    private String categoria;   // "Docente", "Pensionato", ...
+    private int eta;            // senza accento in Java
+    private String genere;
+    private int malattie;       // malattie pregresse
+    private boolean covid;      // contratto il covid
+    private String interesse;   // "si" / "no"
+    private String priorita;    // "alta" / "media" / "bassa"
+
+    public Individuo() {}
+
+    public Individuo(int id, String cognome, String nome, String categoria,
+                     int eta, String genere, int malattie, boolean covid,
+                     String interesse, String priorita) {
+        this.id = id;
+        this.cognome = cognome;
+        this.nome = nome;
+        this.categoria = categoria;
+        this.eta = eta;
+        this.genere = genere;
+        this.malattie = malattie;
+        this.covid = covid;
+        this.interesse = interesse;
+        this.priorita = priorita;
+    }
+
+    // Getter e Setter (Alt+Insert su NetBeans)
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+    public String getCognome() { return cognome; }
+    public void setCognome(String cognome) { this.cognome = cognome; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+    public String getCategoria() { return categoria; }
+    public void setCategoria(String categoria) { this.categoria = categoria; }
+    public int getEta() { return eta; }
+    public void setEta(int eta) { this.eta = eta; }
+    public String getGenere() { return genere; }
+    public void setGenere(String genere) { this.genere = genere; }
+    public int getMalattie() { return malattie; }
+    public void setMalattie(int malattie) { this.malattie = malattie; }
+    public boolean isCovid() { return covid; }
+    public void setCovid(boolean covid) { this.covid = covid; }
+    public String getInteresse() { return interesse; }
+    public void setInteresse(String interesse) { this.interesse = interesse; }
+    public String getPriorita() { return priorita; }
+    public void setPriorita(String priorita) { this.priorita = priorita; }
+
+    @Override
+    public String toString() {
+        return id + " " + cognome + " " + nome + " - " + categoria
+                + ", " + eta + " anni, covid=" + covid
+                + ", interesse=" + interesse + ", priorità=" + priorita;
+    }
+}</code></pre>
+
+                        <p><b>Passo 2 — <code>EsameEJB/src/META-INF/persistence.xml</code>:</b></p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;persistence version="2.1"
+             xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence
+                                 http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd"&gt;
+    &lt;persistence-unit name="EsamePU" transaction-type="JTA"&gt;
+        &lt;jta-data-source&gt;jdbc/EsameDS&lt;/jta-data-source&gt;
+        &lt;properties&gt;
+            &lt;property name="javax.persistence.schema-generation.database.action"
+                      value="drop-and-create"/&gt;
+        &lt;/properties&gt;
+    &lt;/persistence-unit&gt;
+&lt;/persistence&gt;</code></pre>
+
+                        <p><b>Passo 3 — Singleton di inizializzazione (<code>IndividuoSingleton.java</code>):</b><br>
+                        Definisce il DataSource con <code>@DataSourceDefinition</code> e popola l'archivio all'avvio evitando duplicati con <code>em.find</code>.</p>
+<pre><code>package esame;
+
+import javax.annotation.PostConstruct;
+import javax.ejb.Singleton;
+import javax.ejb.Startup;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.sql.DataSourceDefinition;
+
+@DataSourceDefinition(
+    name = "jdbc/EsameDS",
+    className = "org.apache.derby.jdbc.EmbeddedDataSource",
+    databaseName = "EsameDB",
+    user = "app",
+    password = "app",
+    properties = {"connectionAttributes=;create=true"}
+)
+@Singleton
+@Startup
+public class IndividuoSingleton {
+
+    @PersistenceContext(unitName = "EsamePU")
+    private EntityManager em;
+
+    @PostConstruct
+    public void init() {
+        if (em.find(Individuo.class, 1) == null) {
+            em.persist(new Individuo(1, "Rossi", "Luigi", "Pensionato",
+                    65, "M", 2, true, "no", "media"));
+            em.persist(new Individuo(2, "Bianchi", "Maria", "Docente",
+                    45, "F", 0, false, "no", "bassa"));
+            em.persist(new Individuo(3, "Verdi", "Giovanni", "Pensionato",
+                    67, "M", 1, false, "si", "alta"));
+        }
+    }
+}</code></pre>
+
+                        <p><b>Passo 4 — Interfaccia Remota e Bean Stateless (<code>IndividuoEJBRemote</code> &amp; <code>IndividuoEJB</code>):</b><br>
+                        Separazione delle responsabilità: il bean non contiene stampe su console, solo accesso ai dati.</p>
+<pre><code>package esame;
+
+import java.util.List;
+import javax.ejb.Remote;
+
+@Remote
+public interface IndividuoEJBRemote {
+    List&lt;Individuo&gt; findAll();
+    List&lt;Individuo&gt; findByCategoria(String categoria);
+    List&lt;Individuo&gt; findByEta(int eta);
+    List&lt;Individuo&gt; findByCovid(boolean covid);
+    Individuo aggiornaInteresse(int id, String nuovoInteresse);
+}
+
+// Implementazione Stateless
+@Stateless
+public class IndividuoEJB implements IndividuoEJBRemote {
+
+    @PersistenceContext(unitName = "EsamePU")
+    private EntityManager em;
+
+    @Override
+    public List&lt;Individuo&gt; findAll() {
+        return em.createNamedQuery("Individuo.findAll", Individuo.class).getResultList();
+    }
+
+    @Override
+    public List&lt;Individuo&gt; findByCategoria(String categoria) {
+        return em.createNamedQuery("Individuo.findByCategoria", Individuo.class)
+                 .setParameter("categoria", categoria).getResultList();
+    }
+
+    @Override
+    public List&lt;Individuo&gt; findByEta(int eta) {
+        return em.createNamedQuery("Individuo.findByEta", Individuo.class)
+                 .setParameter("eta", eta).getResultList();
+    }
+
+    @Override
+    public List&lt;Individuo&gt; findByCovid(boolean covid) {
+        return em.createNamedQuery("Individuo.findByCovid", Individuo.class)
+                 .setParameter("covid", covid).getResultList();
+    }
+
+    @Override
+    public Individuo aggiornaInteresse(int id, String nuovoInteresse) {
+        Individuo i = em.find(Individuo.class, id);
+        if (i == null) return null;
+        i.setInteresse(nuovoInteresse);
+        // Regola traccia (parte b): più di 2 patologie -> priorità alta
+        if (i.getMalattie() &gt; 2) {
+            i.setPriorita("alta");
+        }
+        return em.merge(i);
+    }
+}</code></pre>
+
+                        <p><b>Passo 5 — Client EJB (Parte A.3 — <code>IndividuoClient.java</code>):</b></p>
+<pre><code>package esame;
+
+import java.util.List;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
+
+public class IndividuoClient {
+
+    public static void main(String[] args) throws NamingException {
+        InitialContext ctx = new InitialContext();
+        IndividuoEJBRemote ejb = (IndividuoEJBRemote) ctx.lookup(
+            "java:global/EsameEAR/EsameEJB/IndividuoEJB!esame.IndividuoEJBRemote");
+
+        System.out.println("=== a) Individui che hanno contratto il covid ===");
+        for (Individuo i : ejb.findByCovid(true)) {
+            System.out.println(i);
+        }
+
+        System.out.println("=== b) Docenti con meno di 55 anni ===");
+        for (Individuo i : ejb.findByCategoria("Docente")) {
+            if (i.getEta() &lt; 55) System.out.println(i);
+        }
+
+        System.out.println("=== c) Pensionati interessati al vaccino ===");
+        for (Individuo i : ejb.findByCategoria("Pensionato")) {
+            if ("si".equals(i.getInteresse())) System.out.println(i);
+        }
+    }
+}</code></pre>
+
+                        <p><b>Passo 6 — Parte B: Wrapper Messaggio e Client JMS (<code>AggiornamentoMessage</code> &amp; <code>AggiornamentoJMSClient</code>):</b></p>
+<pre><code>// Wrapper Serializable (da copiare in entrambi i moduli)
+public class AggiornamentoMessage implements Serializable {
+    private int id;
+    private String nuovoInteresse;
+
+    public AggiornamentoMessage() {}
+    public AggiornamentoMessage(int id, String nuovoInteresse) {
+        this.id = id;
+        this.nuovoInteresse = nuovoInteresse;
+    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+    public String getNuovoInteresse() { return nuovoInteresse; }
+    public void setNuovoInteresse(String n) { this.nuovoInteresse = n; }
+}
+
+// Client JMS 2.0 (usa JMSContext)
+public class AggiornamentoJMSClient {
+    public static void main(String[] args) throws NamingException {
+        InitialContext ctx = new InitialContext();
+        ConnectionFactory cf = (ConnectionFactory) ctx.lookup("jms/javaee7/ConnectionFactory");
+        Topic topic = (Topic) ctx.lookup("jms/javaee7/Topic");
+
+        try (JMSContext jmsContext = cf.createContext()) {
+            jmsContext.createProducer().send(topic, new AggiornamentoMessage(1, "si"));
+            System.out.println("Messaggio inviato.");
+        }
+    }
+}</code></pre>
+
+                        <p><b>Passo 7 &amp; 8 — MDB, Observer CDI e <code>beans.xml</code>:</b><br>
+                        L'MDB aggiorna il DB tramite EJB e lancia un evento CDI; l'Observer stampa gli avvisi. Ricorda <code>EsameEJB/src/META-INF/beans.xml</code> con <code>bean-discovery-mode="all"</code>.</p>
+<pre><code>@MessageDriven(activationConfig = {
+    @ActivationConfigProperty(propertyName = "destinationType", propertyValue = "javax.jms.Topic"),
+    @ActivationConfigProperty(propertyName = "destinationLookup", propertyValue = "jms/javaee7/Topic")
+})
+public class AggiornamentoMDB implements MessageListener {
+    @EJB private IndividuoEJBRemote ejb;
+    @Inject private Event&lt;Individuo&gt; evento;
+
+    @Override
+    public void onMessage(Message message) {
+        try {
+            AggiornamentoMessage msg = message.getBody(AggiornamentoMessage.class);
+            Individuo aggiornato = ejb.aggiornaInteresse(msg.getId(), msg.getNuovoInteresse());
+            if (aggiornato != null) evento.fire(aggiornato);
+        } catch (JMSException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+// Observer CDI
+public class AggiornamentoObserver {
+    public void onAggiornamento(@Observes Individuo i) {
+        System.out.println("Dati aggiornati");
+        if ("si".equals(i.getInteresse()) &amp;&amp; "Pensionato".equals(i.getCategoria())) {
+            System.out.println("Ecco un altro individuo che ha la precedenza sul piano vaccinale");
+        }
+    }
+}</code></pre>
+
+                        <p><b>Passo 9 — Parte C (Teoria JMS da riportare):</b></p>
+                        <ul>
+                            <li><b>Recapito Persistente (<code>DeliveryMode.PERSISTENT</code>, default):</b> il broker salva il messaggio su disco prima di confermare l'invio; in caso di crash del provider il messaggio non va perso.</li>
+                            <li><b>Durable Consumers (<code>createDurableConsumer</code> in JMS 2.0):</b> nel modello Pub/Sub, il broker conserva i messaggi inviati sul Topic anche mentre il subscriber è disconnesso e glieli recapita alla riconnessione (identificandolo tramite Client ID e nome sottoscrizione).</li>
+                            <li><b>P2P vs Pub/Sub:</b> nel P2P (Queue) ogni messaggio è consumato da <b>un solo</b> receiver; nel Pub/Sub (Topic) viene consegnato a <b>tutti</b> i subscriber attivi/durable.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- SIMULAZIONE 2: TRACCIA BIRRA (BEERSHOP)                   -->
+                <!-- ========================================================= -->
+                <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #eab308;">
+                    💻 Simulazione 2: Traccia Birra — BeerShop (JPA, EJB, Interceptor AtomicInteger, JMS Topic1/2 &amp; WebService) <span class="toggle-icon">▼</span>
+                </h3>
+                <div class="qa-section-content" style="display: none;">
+                    <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 25px;">
+                        <p><b>Struttura Progetto NetBeans:</b> EAR <code>BeerShop</code> con:
+                        <br>&bull; <code>BeerShopBean</code> (EJB Module: entità, interceptor, EJB, singleton, MDB, observer)
+                        <br>&bull; <code>BeerShopStdClient</code> (Enterprise Application Client — Parte A)
+                        <br>&bull; <code>BeerShopJMSClient</code> (Enterprise Application Client — Parte C)
+                        <br>&bull; <code>BeerShopWebClient</code> (Java Application standalone fuori EAR — Parte D via HTTP/SOAP)
+                        <br><b>Punteggi traccia:</b> Parte A (JPA+EJB, 15 pt) &bull; Parte B (Interceptor, 3 pt) &bull; Parte C (JMS, 5 pt) &bull; Parte D (WebService, 3 pt) &bull; Parte E (Teoria Stateful, 4 pt).</p>
+
+                        <hr>
+                        <p><b>Passo 1 — Entità <code>BeerShop</code> con <code>@XmlRootElement</code>:</b><br>
+                        <code>@XmlRootElement</code> è obbligatorio perché il Web Service restituisce un oggetto <code>BeerShop</code> serializzato in XML/SOAP.</p>
+<pre><code>package beershop;
+
+import java.io.Serializable;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
+import javax.xml.bind.annotation.XmlRootElement;
+
+@Entity
+@XmlRootElement
+@NamedQueries({
+    @NamedQuery(name = "BeerShop.findAll",
+                query = "SELECT b FROM BeerShop b"),
+    @NamedQuery(name = "BeerShop.findById",
+                query = "SELECT b FROM BeerShop b WHERE b.id = :id"),
+    @NamedQuery(name = "BeerShop.findByRegion",
+                query = "SELECT b FROM BeerShop b WHERE b.regione = :regione"),
+    @NamedQuery(name = "BeerShop.findAllDrunkPeopleShops",
+                query = "SELECT b FROM BeerShop b WHERE b.venditeBirreAlcoliche &gt; b.venditeBirreAnalcoliche")
+})
+public class BeerShop implements Serializable {
+
+    @Id
+    private int id;
+    private String nomeNegozio;
+    private String direttore;
+    private int venditeBirreAlcoliche;
+    private int venditeBirreAnalcoliche;
+    private String citta;
+    private String provincia;
+    private String regione;
+
+    public BeerShop() {}
+
+    public BeerShop(int id, String nomeNegozio, String direttore,
+                    int venditeBirreAlcoliche, int venditeBirreAnalcoliche,
+                    String citta, String provincia, String regione) {
+        this.id = id;
+        this.nomeNegozio = nomeNegozio;
+        this.direttore = direttore;
+        this.venditeBirreAlcoliche = venditeBirreAlcoliche;
+        this.venditeBirreAnalcoliche = venditeBirreAnalcoliche;
+        this.citta = citta;
+        this.provincia = provincia;
+        this.regione = regione;
+    }
+
+    // Getter e Setter (Alt+Insert su NetBeans)
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+    public String getNomeNegozio() { return nomeNegozio; }
+    public void setNomeNegozio(String n) { this.nomeNegozio = n; }
+    public String getDirettore() { return direttore; }
+    public void setDirettore(String direttore) { this.direttore = direttore; }
+    public int getVenditeBirreAlcoliche() { return venditeBirreAlcoliche; }
+    public void setVenditeBirreAlcoliche(int v) { this.venditeBirreAlcoliche = v; }
+    public int getVenditeBirreAnalcoliche() { return venditeBirreAnalcoliche; }
+    public void setVenditeBirreAnalcoliche(int v) { this.venditeBirreAnalcoliche = v; }
+    public String getCitta() { return citta; }
+    public void setCitta(String citta) { this.citta = citta; }
+    public String getProvincia() { return provincia; }
+    public void setProvincia(String provincia) { this.provincia = provincia; }
+    public String getRegione() { return regione; }
+    public void setRegione(String regione) { this.regione = regione; }
+
+    @Override
+    public String toString() {
+        return id + " - " + nomeNegozio + " (direttore: " + direttore + ")"
+                + ", alcoliche=" + venditeBirreAlcoliche
+                + ", analcoliche=" + venditeBirreAnalcoliche
+                + " - " + citta + " (" + provincia + "), " + regione;
+    }
+}</code></pre>
+
+                        <p><b>Passo 2 — Configuration Files (<code>persistence.xml</code> e <code>beans.xml</code>):</b><br>
+                        In <code>beans.xml</code> va registrato l'interceptor per abilitare <code>@Loggable</code>.</p>
+<pre><code>&lt;!-- META-INF/beans.xml --&gt;
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;beans xmlns="http://xmlns.jcp.org/xml/ns/javaee" bean-discovery-mode="all"&gt;
+    &lt;interceptors&gt;
+        &lt;class&gt;beershop.LoggingInterceptor&lt;/class&gt;
+    &lt;/interceptors&gt;
+&lt;/beans&gt;</code></pre>
+
+                        <p><b>Passo 3 — Parte B: Binding <code>@Loggable</code>, <code>LoggingInterceptor</code> (con <code>AtomicInteger</code>) e <code>LogObserver</code>:</b><br>
+                        <i>Nota orale:</i> si usa <code>AtomicInteger.incrementAndGet()</code> anziché <code>count++</code> perché <code>count++</code> non è atomico (read + increment separati causano race condition) e <code>AtomicInteger</code> (CAS) è molto più efficiente di un lock <code>synchronized</code>.</p>
+<pre><code>@Inherited
+@InterceptorBinding
+@Retention(RetentionPolicy.RUNTIME)
+@Target({ElementType.METHOD, ElementType.TYPE})
+public @interface Loggable {}
+
+@Interceptor
+@Loggable
+public class LoggingInterceptor {
+    private static final AtomicInteger counter = new AtomicInteger();
+
+    @Inject
+    private Event&lt;String&gt; event;
+
+    @AroundInvoke
+    public Object logMethod(InvocationContext ctx) throws Exception {
+        int n = counter.incrementAndGet();
+        event.fire("Il metodo " + ctx.getMethod().getName() + " è stato invocato " + n + " volte");
+        return ctx.proceed();
+    }
+}
+
+public class LogObserver {
+    public void onLog(@Observes String messaggio) {
+        System.out.println(messaggio);
+    }
+}</code></pre>
+
+                        <p><b>Passo 4 &amp; 5 — Interfaccia Remota e <code>BeerShopEJB</code> (<code>@WebService</code>):</b><br>
+                        <i>Nota orale sui costi:</i> <code>findByRegion</code> ha costo computazionale più alto (scansione/filtro), ma <b>costo di rete basso</b> (restituisce solo i negozi della regione). <code>findAllDrunkPeopleShops</code> ha costo computazionale basso ma <b>costo di comunicazione/rete molto elevato</b> se i risultati trasferiti sono tanti.</p>
+<pre><code>@Remote
+public interface BeerShopEJBRemote {
+    void add(BeerShop b);
+    BeerShop update(BeerShop b);
+    void remove(BeerShop b);
+    BeerShop findById(int id);
+    List&lt;BeerShop&gt; findAll();
+    List&lt;BeerShop&gt; findByRegion(String regione);
+    List&lt;BeerShop&gt; findAllDrunkPeopleShops();
+    BeerShop updateDirector(int id, String nuovoDirettore);
+}
+
+@Stateless
+@WebService
+public class BeerShopEJB implements BeerShopEJBRemote {
+
+    @PersistenceContext(unitName = "EsamePU")
+    private EntityManager em;
+
+    @Inject
+    private Event&lt;BeerShop&gt; notifica;
+
+    @Override
+    public void add(BeerShop b) { em.persist(b); }
+
+    @Override
+    public BeerShop update(BeerShop b) { return em.merge(b); }
+
+    @Override
+    public void remove(BeerShop b) {
+        BeerShop daRimuovere = em.find(BeerShop.class, b.getId());
+        if (daRimuovere != null) em.remove(daRimuovere);
+    }
+
+    @Override
+    public BeerShop findById(int id) {
+        List&lt;BeerShop&gt; res = em.createNamedQuery("BeerShop.findById", BeerShop.class)
+                              .setParameter("id", id).getResultList();
+        return res.isEmpty() ? null : res.get(0);
+    }
+
+    @Override
+    public List&lt;BeerShop&gt; findAll() {
+        return em.createNamedQuery("BeerShop.findAll", BeerShop.class).getResultList();
+    }
+
+    @Override
+    @Loggable
+    public List&lt;BeerShop&gt; findByRegion(String regione) {
+        return em.createNamedQuery("BeerShop.findByRegion", BeerShop.class)
+                 .setParameter("regione", regione).getResultList();
+    }
+
+    @Override
+    public List&lt;BeerShop&gt; findAllDrunkPeopleShops() {
+        return em.createNamedQuery("BeerShop.findAllDrunkPeopleShops", BeerShop.class)
+                 .getResultList();
+    }
+
+    @Override
+    public BeerShop updateDirector(int id, String nuovoDirettore) {
+        BeerShop b = em.find(BeerShop.class, id);
+        if (b == null) return null;
+        b.setDirettore(nuovoDirettore);
+        BeerShop aggiornato = em.merge(b);
+        notifica.fire(aggiornato); // Parte d: evento su cambio direttore
+        return aggiornato;
+    }
+}</code></pre>
+
+                        <p><b>Passo 6 &amp; 7 — <code>UpdateNotification</code> e <code>DatabasePopulator</code>:</b><br>
+                        Nel <code>@PreDestroy</code> si usano i metodi transazionali dell'EJB (<code>ejb.remove(b)</code>) evitando <code>TransactionRequiredException</code>.</p>
+<pre><code>public class UpdateNotification {
+    public void onDirettoreAggiornato(@Observes BeerShop b) {
+        System.out.println("Aggiornamento effettuato: il nuovo direttore del negozio "
+                + b.getNomeNegozio() + " è " + b.getDirettore());
+    }
+}
+
+@DataSourceDefinition(
+    name = "jdbc/EsameDS",
+    className = "org.apache.derby.jdbc.EmbeddedDataSource",
+    databaseName = "EsameDB",
+    user = "app", password = "app",
+    properties = {"connectionAttributes=;create=true"}
+)
+@Singleton
+@Startup
+public class DatabasePopulator {
+    @EJB private BeerShopEJBRemote ejb;
+
+    @PostConstruct
+    public void populateDB() {
+        ejb.add(new BeerShop(1, "BeviBene", "John Budweiser", 430015, 132210, "Napoli", "Napoli", "Campania"));
+        ejb.add(new BeerShop(2, "BirraESaiCosaBevi", "Nanni Moretti", 640000, 212133, "Roma", "Roma", "Lazio"));
+        ejb.add(new BeerShop(3, "BirreOggi", "Pasquale Poretti", 345941, 615231, "Cernusco", "Milano", "Lombardia"));
+    }
+
+    @PreDestroy
+    public void clearDB() {
+        for (BeerShop b : ejb.findAll()) ejb.remove(b);
+    }
+}</code></pre>
+
+                        <p><b>Passo 8 — Client Application (Parte A.3 &amp; A.4 — <code>BeerShopStdClient</code>):</b></p>
+<pre><code>public class BeerShopStdClient {
+    public static void main(String[] args) throws NamingException {
+        InitialContext ctx = new InitialContext();
+        BeerShopEJBRemote ejb = (BeerShopEJBRemote) ctx.lookup(
+            "java:global/BeerShop/BeerShopBean/BeerShopEJB!beershop.BeerShopEJBRemote");
+
+        Scanner in = new Scanner(System.in);
+        System.out.print("Inserisci il nome della regione: ");
+        String regione = in.nextLine();
+
+        printByRegion(ejb, regione);
+        printDrunkPeopleShop(ejb);
+        in.close();
+    }
+
+    private static void printByRegion(BeerShopEJBRemote ejb, String regione) {
+        System.out.println("=== Negozi della regione " + regione + " ===");
+        for (BeerShop b : ejb.findByRegion(regione)) System.out.println(b);
+    }
+
+    private static void printDrunkPeopleShop(BeerShopEJBRemote ejb) {
+        System.out.println("=== Negozi con più vendite alcoliche ===");
+        for (BeerShop b : ejb.findAllDrunkPeopleShops()) System.out.println(b);
+    }
+}</code></pre>
+
+                        <p><b>Passo 9 — Parte C: JMS su <code>Topic1</code> &rarr; <code>VenditeMDB</code> &rarr; <code>Topic2</code> &rarr; <code>NotificaMDB</code>:</b></p>
+<pre><code>// Wrapper Serializable
+public class MessageWrapper implements Serializable {
+    private int id;
+    private int alcoholSoldAle;
+    public MessageWrapper() {}
+    public MessageWrapper(int id, int alcoholSoldAle) {
+        this.id = id;
+        this.alcoholSoldAle = alcoholSoldAle;
+    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+    public int getAlcoholSoldAle() { return alcoholSoldAle; }
+    public void setAlcoholSoldAle(int v) { this.alcoholSoldAle = v; }
+}
+
+// MDB su Topic1: aggiorna DB e inoltra su Topic2
+@MessageDriven(activationConfig = {
+    @ActivationConfigProperty(propertyName = "destinationType", propertyValue = "javax.jms.Topic"),
+    @ActivationConfigProperty(propertyName = "destinationLookup", propertyValue = "jms/javaee7/Topic1")
+})
+public class VenditeMDB implements MessageListener {
+    @EJB private BeerShopEJBRemote ejb;
+
+    @Inject
+    @JMSConnectionFactory("jms/javaee7/ConnectionFactory")
+    private JMSContext context;
+
+    @Resource(lookup = "jms/javaee7/Topic2")
+    private Topic topic2;
+
+    @Override
+    public void onMessage(Message message) {
+        try {
+            MessageWrapper msg = message.getBody(MessageWrapper.class);
+            BeerShop shop = ejb.findById(msg.getId());
+            if (shop == null) return;
+
+            int nuovoTotale = shop.getVenditeBirreAlcoliche() + msg.getAlcoholSoldAle();
+            shop.setVenditeBirreAlcoliche(nuovoTotale);
+            ejb.update(shop);
+
+            context.createProducer().send(topic2,
+                "Vendite alcoliche del negozio " + shop.getNomeNegozio() + " aggiornate a " + nuovoTotale);
+        } catch (JMSException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+// MDB Consumer su Topic2
+@MessageDriven(activationConfig = {
+    @ActivationConfigProperty(propertyName = "destinationType", propertyValue = "javax.jms.Topic"),
+    @ActivationConfigProperty(propertyName = "destinationLookup", propertyValue = "jms/javaee7/Topic2")
+})
+public class NotificaMDB implements MessageListener {
+    @Override
+    public void onMessage(Message message) {
+        try {
+            System.out.println("Avviso: " + message.getBody(String.class));
+        } catch (JMSException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+// Client JMS (BeerShopJMSClient)
+public class BeerShopJMSClient {
+    public static void main(String[] args) throws NamingException {
+        InitialContext ctx = new InitialContext();
+        ConnectionFactory cf = (ConnectionFactory) ctx.lookup("jms/javaee7/ConnectionFactory");
+        Topic topic1 = (Topic) ctx.lookup("jms/javaee7/Topic1");
+
+        try (JMSContext jms = cf.createContext()) {
+            jms.createProducer().send(topic1, new MessageWrapper(1, 1500));
+            System.out.println("Messaggio inviato su Topic1");
+        }
+    }
+}</code></pre>
+
+                        <p><b>Passo 10 — Parte D: Client Web Service (<code>BeerShopWebClient</code>):</b><br>
+                        Generato con <i>New &gt; Web Service Client</i> da WSDL: <code>http://localhost:8080/BeerShopBean/BeerShopEJBService?wsdl</code>.</p>
+<pre><code>public class BeerShopWebClient {
+    public static void main(String[] args) {
+        BeerShopEJBService service = new BeerShopEJBService();
+        BeerShopEJB port = service.getBeerShopEJBPort();
+
+        BeerShop aggiornato = port.updateDirector(1, "Mario Rossi");
+        System.out.println("Nuovo direttore: " + aggiornato.getDirettore());
+    }
+}</code></pre>
+
+                        <p><b>Passo 11 — Parte E (Teoria Stateful Session Bean):</b></p>
+                        <ul>
+                            <li><b>Stati del ciclo di vita:</b> <i>Non esistente</i> &rarr; istanziazione + DI + <code>@PostConstruct</code> &rarr; <b>Pronto (Ready)</b> &rarr; <code>@PrePassivate</code> (serializzazione su disco per liberare RAM) &rarr; <b>Passivato</b> &rarr; <code>@PostActivate</code> &rarr; <b>Pronto</b> &rarr; invocazione metodo <code>@Remove</code> (o timeout) &rarr; <code>@PreDestroy</code> &rarr; <i>Rimosso</i>.</li>
+                            <li><b>Intercettazione:</b> per le chiamate di business si usa <code>@AroundInvoke</code>; per intercettare le transizioni del ciclo di vita si dichiarano metodi annotati con <code>@PostConstruct</code>, <code>@PrePassivate</code>, <code>@PostActivate</code> o <code>@PreDestroy</code> (nel bean o in un interceptor dedicato).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE DOMANDE RIPASSO ORALE (❓) -->
     <div id="qaModal" class="modal-overlay" onclick="closeQaModal(event)" style="display:none;">
         <div class="modal-content glass-panel" style="max-width: 850px; text-align: left;">
             <span class="close-modal" onclick="closeQaModal(event)">&times;</span>
-            <h2 style="margin-top:0; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px;">Domande Ripasso Orale - PD</h2>
+            <h2 style="margin-top:0; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px;">❓ Domande Ripasso Orale - PD</h2>
             
             <div id="qaBody" style="margin-top: 20px;">
                 
@@ -130,14 +844,8 @@
                     </div>
 
                     <p><b>Perché la terminazione dei thread in Java è cooperativa (<code>interrupt()</code>) e non forzata (<code>stop()</code>)?</b></p>
-                    <div style="border-left: 4px solid #8b5cf6; padding-left: 15px; margin-bottom: 25px;">
-                        <p>Il metodo deprecato <code>stop()</code> terminava brutalmente il thread rilasciando immediatamente tutti i monitor detenuti, lasciando le strutture dati condivise a metà di un aggiornamento (stato inconsistente). Con <code>interrupt()</code> si imposta un flag booleano (o si solleva <code>InterruptedException</code> negli stati di attesa), permettendo al thread di completare l'operazione critica e rilasciare le risorse in modo pulito.</p>
-                    </div>
-
-                    <p><b>Che differenza c'è tra <code>t.start()</code> e <code>t.run()</code>, e tra estendere <code>Thread</code> e implementare <code>Runnable</code>?</b></p>
                     <div style="border-left: 4px solid #8b5cf6; padding-left: 15px; margin-bottom: 35px;">
-                        <p><code>start()</code> alloca il nuovo call-stack a livello di OS e registra il thread nello scheduler in stato <code>RUNNABLE</code>; <code>run()</code> esegue invece il codice in modo sequenziale sullo stack del thread chiamante senza creare concorrenza.</p>
-                        <p>Implementare <code>Runnable</code> è preferibile perché Java non supporta l'ereditarietà multipla e perché disaccoppia il task (cosa fare) dal meccanismo di esecuzione (come eseguirlo, es. Thread Pool).</p>
+                        <p>Il metodo deprecato <code>stop()</code> terminava brutalmente il thread rilasciando immediatamente tutti i monitor detenuti, lasciando le strutture dati condivise a metà di un aggiornamento (stato inconsistente). Con <code>interrupt()</code> si imposta un flag booleano (o si solleva <code>InterruptedException</code> negli stati di attesa), permettendo al thread di completare l'operazione critica e rilasciare le risorse in modo pulito.</p>
                     </div>
                 </div>
 
@@ -156,139 +864,134 @@
                         <ul>
                             <li><b>Di base:</b> <i>Accesso</i> (stessa interfaccia per oggetti locali/remoti, nasconde differenze di rappresentazione dati) e <i>Locazione</i> (accesso indipendente dalla posizione fisica, uso di naming logico anziché IP).</li>
                             <li><b>Di funzionalità:</b> <i>Migrazione</i> (spostamento dinamico di oggetti tra nodi), <i>Replica</i> (copie coerenti su più nodi), <i>Persistenza</i> (salvataggio su memoria secondaria trasparente), <i>Transazioni</i> (garanzia di coerenza in accessi concorrenti).</li>
-                            <li><b>Di efficienza:</b> <i>Scalabilità</i> (gestione carichi crescenti aggiungendo risorse senza cambiare architettura), <i>Prestazioni</i> (load balancing e ottimizzazione), <i>Malfunzionamenti</i> (fault tolerance tramite repliche e rollback).</li>
+                            <li><b>Di efficienza:</b> <i>Scalabilità</i> (gestione carichi crescenti aggiungendo risorse senza cambiare architettura), <i>Prestazioni</i> (load balancing e riduzione latenza), <i>Malfunzionamenti</i> (fault tolerance basata su repliche e rollback).</li>
                         </ul>
                     </div>
 
-                    <p><b>Cos'è il Middleware e in quali 3 strati si divide?</b></p>
-                    <div style="border-left: 4px solid #3b82f6; padding-left: 15px; margin-bottom: 25px;">
-                        <p>È lo strato software tra sistema operativo e applicazione che nasconde l'eterogeneità e garantisce i requisiti non funzionali. Si divide in:</p>
-                        <ol>
-                            <li><b>Middleware di infrastruttura:</b> astrae SO e hardware, gestendo comunicazione di base e concorrenza (es. JVM).</li>
-                            <li><b>Middleware di distribuzione:</b> automatizza marshalling, multiplexing, semantica di invocazione e gestione guasti (es. RMI).</li>
-                            <li><b>Middleware per i servizi comuni di supporto:</b> offre transazioni, persistenza e sicurezza (es. container Java EE).</li>
-                        </ol>
-                    </div>
-
-                    <p><b>Quali erano i limiti dell'RPC classico e che differenza c'è tra Middleware Esplicito e Implicito?</b></p>
+                    <p><b>Cos'è il Middleware, in quali 3 strati si divide e che differenza c'è tra MW Esplicito e Implicito?</b></p>
                     <div style="border-left: 4px solid #3b82f6; padding-left: 15px; margin-bottom: 35px;">
-                        <p>L'RPC procedurale (anni '80) supportava solo tipi elementari (problemi con puntatori/struct), mancava di ereditarietà/polimorfismo e non gestiva le eccezioni di rete.</p>
-                        <p>Nel <b>MW Esplicito</b> lo sviluppatore invoca manualmente i servizi di sistema nel codice; nel <b>MW Implicito</b> i servizi (sicurezza, transazioni) sono configurati dichiarativamente (annotazioni/XML) e applicati automaticamente dal container tramite <i>Request Interceptor</i> tra skeleton e oggetto distribuito.</p>
+                        <p>È lo strato software tra SO e applicazione che nasconde l'eterogeneità. Si divide in: <b>1. Infrastruttura</b> (JVM), <b>2. Distribuzione</b> (marshalling, multiplexing), <b>3. Servizi comuni</b> (transazioni, sicurezza).</p>
+                        <p>Nel <b>MW Esplicito</b> lo sviluppatore chiama manualmente le API dei servizi nel codice; nel <b>MW Implicito</b> i servizi sono configurati dichiarativamente (annotazioni/XML) e applicati automaticamente dal container tramite <i>Request Interceptor</i> tra skeleton e oggetto distribuito.</p>
                     </div>
                 </div>
 
-                <!-- SEZIONE 3: SOCKET TCP/UDP E STREAM -->
+                <!-- SEZIONE 3: SOCKET E JAVA RMI -->
                 <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #16a34a;">
-                    🟩 Modulo 3: Socket TCP e Stream in Java <span class="toggle-icon">▼</span>
+                    🟩 Modulo 3: Socket TCP e Java RMI <span class="toggle-icon">▼</span>
                 </h3>
                 <div class="qa-section-content" style="display: none;">
                     <p><b>Che differenza c'è tra <code>ServerSocket</code> e <code>Socket</code> in Java?</b></p>
                     <div style="border-left: 4px solid #16a34a; padding-left: 15px; margin-bottom: 25px;">
-                        <ul>
-                            <li><b><code>ServerSocket</code>:</b> usato solo dal server per mettersi in ascolto su una porta locale tramite il metodo bloccante <code>accept()</code>.</li>
-                            <li><b><code>Socket</code>:</b> canale bidirezionale per lo scambio effettivo dei dati. Viene istanziato dal client per connettersi e restituito da <code>accept()</code> sul server per comunicare con quel singolo client.</li>
-                        </ul>
+                        <p><code>ServerSocket</code> è usato dal server per mettersi in ascolto su una porta tramite il metodo bloccante <code>accept()</code>; <code>Socket</code> è il canale bidirezionale restituito da <code>accept()</code> (e istanziato dal client) per scambiare dati tramite <code>InputStream</code> e <code>OutputStream</code>.</p>
                     </div>
 
-                    <p><b>Su cosa devono concordare Client e Server nella programmazione con Socket?</b></p>
+                    <p><b>Quali regole deve rispettare un'Interfaccia Remota in Java RMI e come vengono passati i parametri?</b></p>
+                    <div style="border-left: 4px solid #16a34a; padding-left: 15px; margin-bottom: 25px;">
+                        <p>Deve estendere <code>java.rmi.Remote</code>, tutti i metodi devono lanciare <code>RemoteException</code> e i parametri devono essere <code>Serializable</code> (o oggetti <code>Remote</code>).</p>
+                        <p>Gli oggetti locali serializzabili vengono passati <b>per copia</b> (l'integrità referenziale vale solo entro la singola chiamata remota); gli oggetti <code>Remote</code> vengono sostituiti dal loro <b>Stub</b> (<code>replaceObject</code>) simulando il passaggio per riferimento.</p>
+                    </div>
+
+                    <p><b>Come funziona <code>LocateRegistry.createRegistry</code> e perché serve un riferimento <code>static</code> al server?</b></p>
                     <div style="border-left: 4px solid #16a34a; padding-left: 15px; margin-bottom: 35px;">
-                        <p>Essendo agnostici rispetto al linguaggio, devono concordare esclusivamente sul <b>protocollo di trasporto</b> (TCP o UDP) e sul <b>numero di porta</b> (oltre all'indirizzo IP del server). Lo scambio avviene tramite <code>InputStream</code> e <code>OutputStream</code> (es. <code>ObjectInputStream</code>/<code>ObjectOutputStream</code>).</p>
+                        <p>Avvia il registry RMI direttamente come thread demone nella JVM del server senza usare il terminale, esportando l'oggetto con <code>UnicastRemoteObject.exportObject(service, 0)</code>. Poiché <code>exportObject</code> mantiene solo una <i>weak reference</i>, occorre salvare il server in una variabile <code>static</code> per evitare che il Garbage Collector lo deallochi.</p>
                     </div>
                 </div>
 
-                <!-- SEZIONE 4: JAVA RMI -->
+                <!-- SEZIONE 4: JAVA EE, CONTAINER E CDI -->
                 <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #eab308;">
-                    🟨 Modulo 4: Java RMI (Architettura, Stub/Skeleton e Marshalling) <span class="toggle-icon">▼</span>
+                    🟨 Modulo 4: Java EE, Container e CDI (Intercettori, Decorator, Eventi) <span class="toggle-icon">▼</span>
                 </h3>
                 <div class="qa-section-content" style="display: none;">
-                    <p><b>Quali regole deve rispettare un'Interfaccia Remota in Java RMI?</b></p>
+                    <p><b>Quali sono i 4 Container Java EE e chi ha precedenza tra Annotazioni e Deployment Descriptor XML?</b></p>
                     <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 25px;">
-                        <ol>
-                            <li>Deve estendere l'interfaccia marker <code>java.rmi.Remote</code>.</li>
-                            <li>Ogni metodo remoto deve dichiarare <code>throws java.rmi.RemoteException</code> (checked exception per gestire malfunzionamenti di rete).</li>
-                            <li>Tutti i parametri e i valori di ritorno devono essere <code>Serializable</code> (o a loro volta oggetti <code>Remote</code>).</li>
-                        </ol>
+                        <p>I 4 container sono: <b>Applet Container</b>, <b>Application Client Container (ACC)</b>, <b>Web Container</b> (Servlet/JSP) ed <b>EJB Container</b>. In caso di conflitto, il <b>file XML ha sempre precedenza sulle annotazioni</b>.</p>
                     </div>
 
-                    <p><b>Qual è il ruolo di Stub e Skeleton e quali sono i 3 livelli dell'architettura RMI?</b></p>
+                    <p><b>Qual è la differenza sostanziale tra Interceptor e Decorator in CDI?</b></p>
                     <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 25px;">
-                        <p>I tre livelli sono: <b>1. Stub & Skeleton Layer</b>, <b>2. Remote Reference Layer (RRL)</b>, <b>3. Transport Layer (JRMP / IIOP)</b>.</p>
-                        <p>Lo <b>Stub</b> è il proxy lato client che esegue il <i>marshalling</i> dei parametri e invia la richiesta; lo <b>Skeleton</b> (oggi sostituito dinamicamente via reflection dal RRL) riceve i dati lato server, esegue l'<i>unmarshalling</i>, invoca il metodo reale e serializza il risultato.</p>
+                        <ul>
+                            <li><b>Interceptor (<code>@Interceptor</code>, <code>@AroundInvoke</code>):</b> implementa l'AOP; è agnostico rispetto alla semantica del metodo e applica funzionalità trasversali (logging, sicurezza, timing). L'ordine nella catena si controlla con <code>@Priority</code> (valori più bassi = eseguiti prima).</li>
+                            <li><b>Decorator (<code>@Decorator</code>, <code>@Delegate</code>):</b> conosce l'interfaccia di business del bean decorato e arricchisce/modifica la logica specifica del metodo di business (pattern GoF). Va abilitato in <code>beans.xml</code>.</li>
+                        </ul>
                     </div>
 
-                    <p><b>Come avviene il passaggio dei parametri in Java RMI? Che differenza c'è con Java locale?</b></p>
-                    <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 25px;">
-                        <p>In Java locale gli oggetti sono passati <b>per riferimento</b>. In RMI gli oggetti locali serializzabili sono passati <b>per copia</b> (viene creata una copia deserializzata nella JVM remota; l'integrità referenziale è preservata solo all'interno della <i>singola</i> chiamata remota). Fanno eccezione gli oggetti che implementano <code>Remote</code>, che vengono sostituiti dal loro <b>Stub</b> (<code>replaceObject</code>) simulando il passaggio per riferimento.</p>
-                    </div>
-
-                    <p><b>Quali sono i 4 livelli della Sandbox di sicurezza di Java e perché serve il SecurityManager in RMI?</b></p>
-                    <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 25px;">
-                        <p>I 4 livelli sono: <b>1. Sicurezza del linguaggio</b> (tipizzazione forte, no puntatori, GC), <b>2. Class Loader</b> (separazione namespace), <b>3. Bytecode Verifier</b>, <b>4. Security Manager</b> (policy di accesso a rete e file system).</p>
-                        <p>In RMI è necessario quando si utilizza il caricamento dinamico del codice remoto tramite <code>codebase</code> per evitare <code>AccessControlException</code>.</p>
-                    </div>
-
-                    <p><b>Come si può evitare di lanciare <code>rmiregistry</code> da terminale e quali accortezze servono?</b></p>
+                    <p><b>Come funzionano gli Eventi in CDI e che differenza c'è tra <code>fire()</code> e <code>fireAsync()</code>?</b></p>
                     <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 35px;">
-                        <p>Si crea il registro direttamente nel server con <code>LocateRegistry.createRegistry(1099)</code> e si esporta l'oggetto con <code>UnicastRemoteObject.exportObject(service, 0)</code> (porta <code>0</code> = porta effimera libera). Attenzione: <code>exportObject</code> mantiene solo una <i>weak reference</i>, quindi l'istanza del server va salvata in una variabile <code>static</code> per evitare che il Garbage Collector la deallochi.</p>
+                        <p>Implementano il pattern <b>Observer/Observable</b> senza dipendenze a compile-time: il producer inietta <code>Event&lt;T&gt;</code> e chiama <code>fire()</code>, mentre uno o più observer ricevono il payload tramite un parametro annotato <code>@Observes</code> (filtrabile con <code>@Qualifier</code>). Per default <code>fire()</code> è <b>sincrono</b> (attende tutti gli observer), mentre <code>fireAsync()</code> (Java EE 8) li notifica in modo asincrono.</p>
                     </div>
                 </div>
 
-                <!-- SEZIONE 5: JAVA EE E CONTAINER -->
+                <!-- SEZIONE 5: JPA E ORM -->
                 <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #db2777;">
-                    🟧 Modulo 5: Java EE, Container e Packaging <span class="toggle-icon">▼</span>
+                    🟧 Modulo 5: Java Persistence API (JPA) e ORM <span class="toggle-icon">▼</span>
                 </h3>
                 <div class="qa-section-content" style="display: none;">
-                    <p><b>Cosa sono i Container in Java EE e quali sono i 4 tipi principali?</b></p>
+                    <p><b>Quali requisiti deve rispettare una classe per essere un'Entità JPA?</b></p>
                     <div style="border-left: 4px solid #db2777; padding-left: 15px; margin-bottom: 25px;">
-                        <p>I Container sono domini logici dell'infrastruttura che forniscono servizi sistemistici (transazioni JTA, sicurezza JAAS, persistenza JPA, injection) permettendo allo sviluppatore di scrivere solo la logica di business:</p>
-                        <ol>
-                            <li><b>Applet Container:</b> eseguito nei browser in sandbox.</li>
-                            <li><b>Application Client Container (ACC):</b> esegue client Java SE standalone (Swing/AWT) comunicando via RMI-IIOP o HTTP.</li>
-                            <li><b>Web Container:</b> gestisce il ciclo di vita di Servlet, JSP, filtri e listener.</li>
-                            <li><b>EJB Container:</b> gestisce Enterprise JavaBeans, transazioni, concorrenza e invocazioni asincrone.</li>
-                        </ol>
+                        <p>Deve essere annotata con <code>@Entity</code>, avere una chiave primaria <code>@Id</code>, avere un <b>costruttore senza argomenti</b> (public o protected), essere una top-level class, <b>non essere <code>final</code></b> (né avere metodi/attributi persistenti <code>final</code>) e implementare <code>Serializable</code> se passata per valore.</p>
                     </div>
 
-                    <p><b>Qual è la differenza tra file <code>.jar</code>, <code>.war</code> e <code>.ear</code> e chi ha precedenza tra Annotazioni e XML?</b></p>
+                    <p><b>Quali sono i 4 stati di un'entità nel Persistence Context e come funziona <code>merge()</code>?</b></p>
+                    <div style="border-left: 4px solid #db2777; padding-left: 15px; margin-bottom: 25px;">
+                        <p>Gli stati sono: <b>New/Transient</b> (creata con <code>new</code>), <b>Managed</b> (gestita dal Persistence Context, sincronizzata al <code>flush</code>/commit), <b>Removed</b> (marcata con <code>remove()</code> per la cancellazione) e <b>Detached</b> (staccata dal contesto dopo <code>detach()</code>, <code>clear()</code> o chiusura transazione).</p>
+                        <p><b>Attenzione:</b> <code>merge(detachedEntity)</code> non rende managed l'oggetto passato, ma restituisce una <b>nuova istanza managed</b> con lo stato copiato.</p>
+                    </div>
+
+                    <p><b>Cosa significa essere "Owner" in una relazione bidirezionale JPA e a cosa serve <code>mappedBy</code>?</b></p>
+                    <div style="border-left: 4px solid #db2777; padding-left: 15px; margin-bottom: 25px;">
+                        <p>L'<b>owner</b> è l'entità che possiede la foreign key nel database (definita tramite <code>@JoinColumn</code>, tipicamente il lato <code>@ManyToOne</code>). L'altro lato (non owner) dichiara <code>mappedBy = "nomeAttributoOwner"</code> per indicare a JPA che la relazione è già mappata dall'altra parte ed evitare la creazione di una join table superflua.</p>
+                    </div>
+
+                    <p><b>Che differenza c'è tra Query Dinamiche, Named Query e Criteria API in JPA?</b></p>
                     <div style="border-left: 4px solid #db2777; padding-left: 15px; margin-bottom: 35px;">
-                        <ul>
-                            <li><b><code>.jar</code>:</b> pacchetto per EJB Module (<code>META-INF/ejb-jar.xml</code>) o Application Client.</li>
-                            <li><b><code>.war</code>:</b> Web Application Module per Servlet, JSP, HTML/CSS (descrittore <code>WEB-INF/web.xml</code>, classi in <code>WEB-INF/classes</code>).</li>
-                            <li><b><code>.ear</code>:</b> Enterprise Archive che aggrega moduli EJB, moduli WAR e librerie in un unico deploy (<code>META-INF/application.xml</code>).</li>
-                        </ul>
-                        <p>In caso di conflitto, il <b>Deployment Descriptor XML ha sempre precedenza sulle annotazioni</b> (permette di riconfigurare senza ricompilare).</p>
+                        <p>Le <b>Query Dinamiche</b> (<code>em.createQuery()</code>) vengono parsate e tradotte in SQL a ogni invocazione; le <b>Named Query</b> (<code>@NamedQuery</code>) sono statiche e vengono pre-compilate in SQL una sola volta all'avvio (più efficienti); le <b>Criteria API</b> permettono di costruire query programmaticamente in modo <i>type-safe</i> senza stringhe JPQL.</p>
                     </div>
                 </div>
 
-                <!-- SEZIONE 6: CDI (CONTEXT AND DEPENDENCY INJECTION) -->
+                <!-- SEZIONE 6: EJB -->
                 <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #0ea5e9;">
-                    🟦 Modulo 6: Context and Dependency Injection (CDI) <span class="toggle-icon">▼</span>
+                    🟦 Modulo 6: Enterprise JavaBeans (EJB), Sicurezza e Transazioni <span class="toggle-icon">▼</span>
                 </h3>
                 <div class="qa-section-content" style="display: none;">
-                    <p><b>Cos'è la Dependency Injection (Hollywood Principle) e qual è il motto di CDI?</b></p>
-                    <div style="border-left: 4px solid #0ea5e9; padding-left: 15px; margin-bottom: 25px;">
-                        <p>Il motto di CDI è <b>"Loose coupling, strong typing"</b>. Con la DI (pattern dell'Inversion of Control), una classe non istanzia le proprie dipendenze con <code>new</code> (tight coupling), ma le dichiara con <code>@Inject</code> lasciando che sia il container a fornirle (<i>"Don't call us, we'll call you"</i>).</p>
-                    </div>
-
-                    <p><b>Quali sono gli Scope principali dei Managed Beans in CDI?</b></p>
+                    <p><b>Quali sono le differenze tra EJB Stateless, Stateful e Singleton?</b></p>
                     <div style="border-left: 4px solid #0ea5e9; padding-left: 15px; margin-bottom: 25px;">
                         <ul>
-                            <li><code>@ApplicationScoped</code>: un'unica istanza condivisa per tutta la vita dell'applicazione.</li>
-                            <li><code>@SessionScoped</code>: legato alla sessione HTTP dell'utente.</li>
-                            <li><code>@RequestScoped</code>: creato e distrutto per ogni singola richiesta HTTP.</li>
-                            <li><code>@ConversationScoped</code>: controllato programmaticamente dal developer (utile per wizard multi-step).</li>
-                            <li><code>@Dependent</code>: pseudo-scope di default; vive e muore insieme al bean in cui è iniettato.</li>
+                            <li><b><code>@Stateless</code>:</b> non conserva stato tra le chiamate; il container usa un <b>pool</b> di istanze condivise tra tutti i client (massima scalabilità).</li>
+                            <li><b><code>@Stateful</code>:</b> mantiene lo stato conversazionale con un singolo client (rapporto 1:1, es. carrello). Può subire <b>passivazione</b> su disco (<code>@PrePassivate</code>/<code>@PostActivate</code>, richiede campi <code>Serializable</code>) e termina con un metodo <code>@Remove</code>.</li>
+                            <li><b><code>@Singleton</code>:</b> un'unica istanza condivisa da tutta l'applicazione (avviabile subito con <code>@Startup</code>). La concorrenza è gestita dal container (<code>@Lock(LockType.READ/WRITE)</code>) o dal bean.</li>
                         </ul>
                     </div>
 
-                    <p><b>A cosa servono Qualifiers, Producers, Interceptors e Decorators in CDI?</b></p>
+                    <p><b>Qual è la differenza tra vista <code>@Local</code>, <code>@Remote</code> e No-Interface?</b></p>
+                    <div style="border-left: 4px solid #0ea5e9; padding-left: 15px; margin-bottom: 25px;">
+                        <p>La vista <b><code>@Local</code></b> (e la <b>No-Interface</b>, default se non si specificano interfacce) serve per invocazioni nella stessa JVM senza overhead di rete/serializzazione. La vista <b><code>@Remote</code></b> espone il bean a client su JVM/macchine remote tramite RMI-IIOP e richiede serializzazione.</p>
+                    </div>
+
+                    <p><b>Come gestiscono il rollback le Container-Managed Transactions (CMT) e cosa cambiano <code>REQUIRED</code> e <code>REQUIRES_NEW</code>?</b></p>
                     <div style="border-left: 4px solid #0ea5e9; padding-left: 15px; margin-bottom: 35px;">
+                        <p>Nelle CMT il container fa rollback automatico per le <b>eccezioni di sistema</b> (<code>RuntimeException</code>), mentre <b>non</b> fa rollback per le <b>eccezioni applicative</b> (checked), a meno che non siano annotate con <code>@ApplicationException(rollback = true)</code> o si chiami <code>context.setRollbackOnly()</code>.</p>
+                        <p><code>REQUIRED</code> (default) partecipa alla transazione esistente o ne apre una nuova; <code>REQUIRES_NEW</code> sospende la transazione corrente e ne crea sempre una nuova e indipendente.</p>
+                    </div>
+                </div>
+
+                <!-- SEZIONE 7: JMS E MESSAGE-DRIVEN BEANS -->
+                <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #f97316;">
+                    🟧 Modulo 7: JMS (Message-Oriented Middleware) e MDB <span class="toggle-icon">▼</span>
+                </h3>
+                <div class="qa-section-content" style="display: none;">
+                    <p><b>Quali vantaggi offre il MOM (JMS) rispetto a RPC/RMI e che differenza c'è tra Queue e Topic?</b></p>
+                    <div style="border-left: 4px solid #f97316; padding-left: 15px; margin-bottom: 25px;">
+                        <p>Il MOM introduce un <b>broker</b> (es. OpenMQ in GlassFish) garantendo <b>disaccoppiamento temporale</b> (mittente e destinatario non devono essere attivi contemporaneamente) e <b>spaziale</b>.</p>
                         <ul>
-                            <li><b>Qualifiers:</b> annotazioni custom (es. <code>@ThirteenDigits</code>) per risolvere ambiguità quando esistono più implementazioni della stessa interfaccia.</li>
-                            <li><b>Producers (<code>@Produces</code>):</b> permettono di iniettare oggetti che non sono CDI bean nativi (es. <code>java.util.logging.Logger</code>, <code>String</code>, <code>Date</code>).</li>
-                            <li><b>Interceptors (<code>@AroundInvoke</code>):</b> implementano l'AOP separando i <i>cross-cutting concerns</i> (logging, sicurezza, metriche) dalla logica di business.</li>
-                            <li><b>Decorators (<code>@Decorator</code> + <code>@Delegate</code>):</b> estendono o modificano la logica di business di un metodo specifico.</li>
+                            <li><b>Queue (Point-to-Point):</b> ogni messaggio viene consegnato e consumato da <b>un solo consumer</b> (anche se più consumer ascoltano in load balancing).</li>
+                            <li><b>Topic (Publish-Subscribe):</b> ogni messaggio viene recapitato a <b>tutti i subscriber</b> attivi (e ai <i>durable subscriber</i> al momento della riconnessione).</li>
                         </ul>
+                    </div>
+
+                    <p><b>Cos'è un Message-Driven Bean (MDB) e come gestisce transazioni e redelivery?</b></p>
+                    <div style="border-left: 4px solid #f97316; padding-left: 15px; margin-bottom: 35px;">
+                        <p>Un MDB (<code>@MessageDriven</code>) è un bean EJB <b>stateless</b> e privo di interfaccia di business che funge da <b>listener asincrono</b> su una Queue o un Topic (implementa <code>MessageListener</code> e <code>onMessage</code>), configurato tramite <code>@ActivationConfigProperty</code>.</p>
+                        <p>Il container gestisce connessioni, pool e transazioni: se <code>onMessage</code> lancia una <code>RuntimeException</code> o invoca <code>mdc.setRollbackOnly()</code>, la transazione fa rollback e il broker <b>riconsegna</b> (redelivery) il messaggio fino al limite massimo, oltre il quale lo sposta nella <b>Dead Letter Queue (DLQ)</b>.</p>
                     </div>
                 </div>
 
@@ -310,6 +1013,18 @@
         </div>
     </footer>
 
+    <script>
+        function openCodeSimModal() {
+            const modal = document.getElementById('codeSimModal');
+            if (modal) modal.style.display = 'flex';
+        }
+        function closeCodeSimModal(event) {
+            const modal = document.getElementById('codeSimModal');
+            if (!event || event.target === modal || event.target.classList.contains('close-modal')) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
     <script src="../script.js"></script> 
     <script src="pd.js"></script>
 </body>

@@ -1,12 +1,15 @@
-// Macro categorie di Programmazione Distribuita (Lezioni 0 -> 9)
+// Macro categorie di Programmazione Distribuita (Programma Completo: Lezioni 0 -> 18)
 const pdCategories = [
     { id: 'concorrenza', title: '1. Concorrenza e Thread', desc: 'Multicore, Processi vs Thread, Stati e Interrupt', icon: '🧵', customColor: null },
     { id: 'modelli', title: '2. Modelli e Trasparenza', desc: 'RM-ODP, Trasparenze, Middleware, CORBA/.NET/JEE', icon: '🌐', customColor: null },
     { id: 'socket', title: '3. Socket e Stream', desc: 'TCP/UDP, ServerSocket, Socket e Flussi I/O', icon: '🔌', customColor: null },
     { id: 'rmi', title: '4. Java RMI', desc: 'Stub/Skeleton, RRL, Marshalling e Registry', icon: '📡', customColor: null },
     { id: 'javaee', title: '5. Java EE e Container', desc: 'Architettura 3-Tier, Container e Packaging WAR/EAR', icon: '🏢', customColor: null },
-    { id: 'cdi', title: '6. Dependency Injection', desc: 'CDI, Scope, Qualifiers, Producers, Interceptors', icon: '💉', customColor: null },
-    { id: 'lab', title: '7. Setup & Lab (GlassFish)', desc: 'NetBeans, Servlet CDI, Logger Producer e OSGi', icon: '🛠️', customColor: null }
+    { id: 'cdi', title: '6. CDI, AOP ed Eventi', desc: 'Injection, Scope, Interceptors, Decorators, Eventi', icon: '💉', customColor: null },
+    { id: 'lab', title: '7. Setup & Lab (GlassFish)', desc: 'NetBeans, Servlet CDI, Logger Producer e OSGi', icon: '🛠️', customColor: null },
+    { id: 'jpa', title: '8. Java Persistence (JPA)', desc: 'Entità, EntityManager, Stati, JPQL, Relazioni ORM', icon: '🗄️', customColor: null },
+    { id: 'ejb', title: '9. Enterprise JavaBeans', desc: 'Stateless, Stateful, Singleton, Sicurezza e JTA', icon: '⚙️', customColor: null },
+    { id: 'jms', title: '10. JMS & Message-Driven', desc: 'MOM, Queue/Topic, Affidabilità, Selettori e MDB', icon: '📨', customColor: null }
 ];
 
 // Appunti dettagliati per ogni modulo
@@ -368,7 +371,7 @@ public class ItemEJB implements ItemLocal, ItemRemote {
         exercises: ""
     },
 
-    // --- 6. CDI: CONTEXT AND DEPENDENCY INJECTION (Lezione 8) ---
+    // --- 6. CDI, AOP ED EVENTI (Lezioni 8 & 10) ---
     {
         id: 601,
         category: 'cdi',
@@ -382,7 +385,7 @@ public class ItemEJB implements ItemLocal, ItemRemote {
             <ul>
                 <li><code>@ApplicationScoped</code>: un'unica istanza per tutta l'applicazione.</li>
                 <li><code>@SessionScoped</code>: legata alla sessione HTTP.</li>
-                <li><code>@RequestScoped</code>: legata alla singola richiesta HTTP.</li>
+                <li><code>@RequestScoped</code>: creato e distrutto per ogni singola richiesta HTTP.</li>
                 <li><code>@ConversationScoped</code>: gestita programmaticamente dal codice (es. wizard).</li>
                 <li><code>@Dependent</code>: pseudo-scope di default; vive quanto il bean target in cui viene iniettato.</li>
             </ul>
@@ -394,32 +397,119 @@ public class ItemEJB implements ItemLocal, ItemRemote {
     {
         id: 602,
         category: 'cdi',
-        title: "2. Qualifiers, Producers, Interceptors e Eventi",
-        summary: "Disambiguazione, tipi non-CDI, AOP e pattern Observer.",
+        title: "2. Qualifiers, Producers e Alternative",
+        summary: "Disambiguazione delle dipendenze, tipi non-CDI e mock per test.",
         details: `
             <ul>
-                <li><b>Qualifiers (<code>@Qualifier</code>):</b> annotazioni custom per disambiguare quando più classi implementano la stessa interfaccia (senza qualifier si assume <code>@Default</code>).</li>
-                <li><b>Alternative (<code>@Alternative</code>):</b> implementazioni alternative (es. Mock per test) attivabili in <code>beans.xml</code>.</li>
-                <li><b>Producers (<code>@Produces</code>) & Disposers (<code>@Disposes</code>):</b> iniettano tipi non-CDI (es. <code>String</code>, <code>Date</code>, <code>Logger</code>) e ne rilasciano le risorse.</li>
-                <li><b>Interceptors (<code>@Interceptor</code>, <code>@AroundInvoke</code>):</b> separano i <i>cross-cutting concerns</i> (logging, sicurezza, metriche) dalla business logic. Ordinabili con <code>@Priority</code>.</li>
-                <li><b>Decorators (<code>@Decorator</code> + <code>@Delegate</code>):</b> estendono la logica di business di un metodo.</li>
-                <li><b>Eventi (Observer/Observable):</b> disaccoppiamento totale tramite <code>Event&lt;T&gt;.fire()</code> e metodi osservatori annotati con <code>@Observes</code>.</li>
+                <li><b>Qualifiers (<code>@Qualifier</code>):</b> annotazioni user-defined (es. <code>@ThirteenDigits</code>) per disambiguare quando più classi implementano la stessa interfaccia (senza qualifier si assume <code>@Default</code>).</li>
+                <li><b>Alternative (<code>@Alternative</code>):</b> implementazioni alternative (es. Mock per i test) da abilitare esplicitamente in <code>beans.xml</code>.</li>
+                <li><b>Producers (<code>@Produces</code>) & Disposers (<code>@Disposes</code>):</b> iniettano tipi che non sono bean CDI nativi (es. <code>String</code>, <code>Date</code>, <code>Logger</code>, connessioni) e ne rilasciano le risorse al termine del contesto.</li>
             </ul>
         `,
         examples: `
-<pre><code>// Producer + Injection con Qualifier
+<pre><code>// Producer per iniettare tipi non-CDI
 public class NumberProducer {
     @Produces @ThirteenDigits
     private String prefix = "13-";
 }
 
+// Utilizzo nel bean
+public class BookService {
+    @Inject @ThirteenDigits
+    private NumberGenerator generator;
+}</code></pre>
+        `,
+        exercises: ""
+    },
+    {
+        id: 603,
+        category: 'cdi',
+        title: "3. Intercettori (AOP), Catene e @Priority",
+        summary: "Target-class vs Class Interceptor, @AroundInvoke, @AroundConstruct e @ExcludeClassInterceptors.",
+        details: `
+            <p>Gli <b>Intercettori</b> implementano l'<b>Aspect-Oriented Programming (AOP)</b> separando i <i>cross-cutting concerns</i> (logging, sicurezza, timing, transazioni) dalla logica di business.</p>
+            <p><b>Tipi di intercettazione:</b></p>
+            <ul>
+                <li><code>@AroundInvoke</code>: intercetta un metodo di business (chiama <code>ic.proceed()</code> per proseguire la catena).</li>
+                <li><code>@AroundConstruct</code>: intercetta il costruttore del bean.</li>
+                <li><code>@AroundTimeout</code>: intercetta i timeout degli EJB timer.</li>
+                <li><code>@PostConstruct</code> / <code>@PreDestroy</code>: callback del ciclo di vita.</li>
+            </ul>
+            <hr>
+            <p><b>Target-Class vs Class Interceptors e Ordine:</b></p>
+            <ul>
+                <li><b>Target-class interceptor:</b> metodo <code>@AroundInvoke</code> definito direttamente dentro la classe del bean.</li>
+                <li><b>Class interceptor:</b> classe separata annotata con <code>@Interceptor</code> e associata tramite un <b>Interceptor Binding</b> (annotazione user-defined <code>@InterceptorBinding</code>) o <code>@Interceptors</code>.</li>
+                <li><b>Catena e Priorità:</b> più intercettori formano una catena ordinata tramite <code>@Priority</code> (valori più bassi = eseguiti prima). Con <code>@ExcludeClassInterceptors</code> si escludono gli intercettori globali da un bean o metodo specifico.</li>
+            </ul>
+        `,
+        examples: `
+<pre><code>@InterceptorBinding
+@Target({METHOD, TYPE})
+@Retention(RUNTIME)
+public @interface Loggable {}
+
+@Interceptor
+@Loggable
+@Priority(200)
+public class LoggingInterceptor {
+    @Inject private Logger logger;
+
+    @AroundInvoke
+    public Object logMethod(InvocationContext ic) throws Exception {
+        logger.entering(ic.getTarget().getClass().getName(), ic.getMethod().getName());
+        try {
+            return ic.proceed();
+        } finally {
+            logger.exiting(ic.getTarget().getClass().getName(), ic.getMethod().getName());
+        }
+    }
+}</code></pre>
+        `,
+        exercises: ""
+    },
+    {
+        id: 604,
+        category: 'cdi',
+        title: "4. Decorator ed Eventi CDI (Observer/Observable)",
+        summary: "@Decorator + @Delegate vs Intercettori; Event.fire(), @Observes e fireAsync().",
+        details: `
+            <p><b>Decorator (<code>@Decorator</code>):</b> a differenza degli intercettori (agnostici rispetto alla semantica), i decorator implementano il pattern Gang of Four per <b>aggiungere logica di business specifica</b> a un metodo. Implementano l'interfaccia del componente, iniettano l'originale con <code>@Inject @Delegate</code> e vanno abilitati in <code>beans.xml</code>.</p>
+            <hr>
+            <p><b>Eventi CDI (Observer / Observable):</b></p>
+            <p>Permettono l'interazione tra bean <b>senza alcuna dipendenza a compile-time</b>:</p>
+            <ul>
+                <li><b>Event Producer:</b> inietta <code>javax.enterprise.event.Event&lt;T&gt;</code> e lancia l'evento con <code>fire(payload)</code> (sincrono) o <code>fireAsync(payload)</code> (asincrono, Java EE 8).</li>
+                <li><b>Event Observer:</b> definisce un metodo con parametro annotato <code>@Observes</code> (eventualmente filtrato con qualificatori come <code>@Added</code> / <code>@Removed</code>).</li>
+            </ul>
+        `,
+        examples: `
+<pre><code>// Decorator
+@Decorator
+public class From8To13DigitsDecorator implements NumberGenerator {
+    @Inject @Delegate
+    private NumberGenerator generator;
+
+    @Override
+    public String generateNumber() {
+        return "13-84356-" + generator.generateNumber().substring(1);
+    }
+}
+
 // Eventi disaccoppiati
 public class BookService {
-    @Inject private Event&lt;Book&gt; bookAddedEvent;
-    public void create(Book b) { bookAddedEvent.fire(b); }
+    @Inject @Added
+    private Event&lt;Book&gt; bookAddedEvent;
+
+    public Book createBook(Book b) {
+        bookAddedEvent.fire(b);
+        return b;
+    }
 }
 public class InventoryService {
-    public void onBookAdded(@Observes Book b) { /* aggiorna inventario */ }
+    public void addBook(@Observes @Added Book book) {
+        System.out.println("Aggiunto in inventario: " + book.getTitle());
+    }
 }</code></pre>
         `,
         exercises: ""
@@ -463,6 +553,270 @@ public class NewServlet extends HttpServlet {
             throws ServletException, IOException {
         Book book = b.createBook("Cambiare l'acqua ai fiori", 12.5f, "Romanzo");
         resp.getWriter().println("Libro creato: " + book);
+    }
+}</code></pre>
+        `,
+        exercises: ""
+    },
+
+    // --- 8. JAVA PERSISTENCE API (JPA) & ORM (Lezioni 11, 12, 13) ---
+    {
+        id: 801,
+        category: 'jpa',
+        title: "1. Entità JPA, Mapping e Persistence Unit",
+        summary: "Requisiti delle entità, annotazioni di mapping, @GeneratedValue e persistence.xml.",
+        details: `
+            <p><b>Java Persistence API (JPA)</b> colma il divario tra oggetti Java e tabelle relazionali (ORM) tramite <code>javax.persistence</code> (RI: <b>EclipseLink</b>). Applica il principio <i>Configuration by Exception</i>.</p>
+            <p><b>Requisiti obbligatori di un'Entità:</b></p>
+            <ul>
+                <li>Annotata con <code>@Entity</code> e dotata di chiave primaria <code>@Id</code>.</li>
+                <li><b>Costruttore senza argomenti</b> (<code>public</code> o <code>protected</code>).</li>
+                <li>Top-level class, <b>non <code>final</code></b> (né metodi/campi persistenti <code>final</code>); <code>Serializable</code> se passata per valore.</li>
+            </ul>
+            <p><b>Annotazioni di Mapping e Chiavi:</b> <code>@Table</code>, <code>@Column</code>, <code>@Transient</code> (esclude dal DB), <code>@Temporal</code>, <code>@Enumerated(EnumType.STRING)</code>, <code>@Lob</code>. Generazione ID: <code>@GeneratedValue</code> con strategie <code>AUTO</code>, <code>IDENTITY</code>, <code>SEQUENCE</code>, <code>TABLE</code>.</p>
+            <p><b>Persistence Unit (<code>META-INF/persistence.xml</code>):</b> definisce provider, classi entità, strategia DDL (<code>create-tables</code>, <code>drop-and-create-tables</code>) e tipo di transazione: <code>RESOURCE_LOCAL</code> (Java SE) o <code>JTA</code> (container Java EE).</p>
+        `,
+        examples: `
+<pre><code>@Entity
+@Table(name = "t_book")
+public class Book implements Serializable {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "book_title", nullable = false, length = 100)
+    private String title;
+
+    @Transient
+    private Integer tempScore; // Non salvato su DB
+
+    public Book() {}
+}</code></pre>
+        `,
+        exercises: ""
+    },
+    {
+        id: 802,
+        category: 'jpa',
+        title: "2. EntityManager, Persistence Context e Stati",
+        summary: "Application vs Container Managed, CRUD, flush/refresh e attenzione a merge().",
+        details: `
+            <p>L'<b>EntityManager</b> gestisce il ciclo di vita delle entità dentro un <b>Persistence Context</b> (cache di primo livello transaction-scoped che sincronizza le modifiche al commit).</p>
+            <ul>
+                <li><b>Application Managed (Java SE):</b> creato via <code>EntityManagerFactory</code>; transazioni manuali con <code>EntityTransaction</code> (<code>tx.begin()</code>, <code>tx.commit()</code>).</li>
+                <li><b>Container Managed (Java EE):</b> iniettato con <code>@PersistenceContext(unitName = "...")</code>; transazioni gestite automaticamente da JTA.</li>
+            </ul>
+            <hr>
+            <table class="notes-table">
+                <tr><th>Stato Entità</th><th>Descrizione</th><th>Operazioni</th></tr>
+                <tr><td><b>New / Transient</b></td><td>Creata con <code>new</code>, non associata al contesto né al DB.</td><td><code>persist()</code></td></tr>
+                <tr><td><b>Managed</b></td><td>Associata al contesto; ogni modifica viene sincronizzata al flush.</td><td><code>find()</code>, <code>getReference()</code> (lazy), <code>flush()</code>, <code>refresh()</code></td></tr>
+                <tr><td><b>Removed</b></td><td>Marcata per la cancellazione al commit.</td><td><code>remove()</code></td></tr>
+                <tr><td><b>Detached</b></td><td>Staccata dal contesto (dopo <code>detach()</code>, <code>clear()</code> o fine tx).</td><td><code>merge()</code></td></tr>
+            </table>
+            <p><b>Trappola d'Esame su <code>merge()</code>:</b> <code>merge(entity)</code> non rende managed l'istanza passata come argomento, ma restituisce una <b>nuova istanza managed</b> con lo stato copiato!</p>
+        `,
+        examples: `
+<pre><code>// Container Managed in EJB
+@Stateless
+public class BookEJB {
+    @PersistenceContext(unitName = "chapter06PU")
+    private EntityManager em;
+
+    public Book updateBook(Book detachedBook) {
+        return em.merge(detachedBook); // Usare sempre il riferimento ritornato!
+    }
+}</code></pre>
+        `,
+        exercises: ""
+    },
+    {
+        id: 803,
+        category: 'jpa',
+        title: "3. Relazioni ORM, JPQL, Callback e Entity Listeners",
+        summary: "@OneToOne, @OneToMany, @ManyToOne, @ManyToMany, mappedBy, Query e Listener.",
+        details: `
+            <p><b>Relazioni tra Entità:</b> <code>@OneToOne</code>, <code>@OneToMany</code> (fetch default <code>LAZY</code>), <code>@ManyToOne</code> (fetch default <code>EAGER</code>), <code>@ManyToMany</code>.</p>
+            <ul>
+                <li><b>Owner e <code>mappedBy</code>:</b> nelle relazioni bidirezionali, l'<b>owner</b> è il lato che possiede la foreign key (<code>@JoinColumn</code>). L'altro lato usa <code>mappedBy</code> per indicare che il mapping è già gestito dall'owner.</li>
+                <li><b>Cascade:</b> <code>cascade = {CascadeType.PERSIST, CascadeType.REMOVE}</code> propaga le operazioni alle entità associate.</li>
+            </ul>
+            <hr>
+            <p><b>Le 5 Tipologie di Query JPA:</b></p>
+            <ol>
+                <li><b>Query Dinamiche (<code>em.createQuery</code>):</b> tradotte in SQL a ogni esecuzione.</li>
+                <li><b>Named Query (<code>@NamedQuery</code>):</b> pre-compilate all'avvio (più performanti).</li>
+                <li><b>Criteria API:</b> query object-oriented e <i>type-safe</i>.</li>
+                <li><b>Native Query (<code>em.createNativeQuery</code>):</b> SQL nativo (non portabile).</li>
+                <li><b>Stored Procedure Query:</b> invocazione di stored procedure DB.</li>
+            </ol>
+            <p><b>Callback e Listeners:</b> <code>@PrePersist</code>, <code>@PostPersist</code>, <code>@PreUpdate</code>, <code>@PostUpdate</code>, <code>@PreRemove</code>, <code>@PostRemove</code>, <code>@PostLoad</code>. Estraibili in classi esterne registrate con <code>@EntityListeners(...)</code>.</p>
+        `,
+        examples: `
+<pre><code>// Relazione Bidirezionale 1:N
+@Entity
+public class Customer {
+    @Id @GeneratedValue private Long id;
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.PERSIST)
+    private List&lt;Order&gt; orders = new ArrayList&lt;&gt;();
+}
+
+@Entity
+public class Order {
+    @Id @GeneratedValue private Long id;
+    @ManyToOne
+    @JoinColumn(name = "customer_fk") // Owner
+    private Customer customer;
+}</code></pre>
+        `,
+        exercises: ""
+    },
+
+    // --- 9. ENTERPRISE JAVABEANS (EJB) (Lezioni 14, 15, 16) ---
+    {
+        id: 901,
+        category: 'ejb',
+        title: "1. Session Bean: Stateless, Stateful, Singleton e Viste",
+        summary: "Pooling, passivazione, concorrenza Singleton, viste Local/Remote/No-interface e JNDI.",
+        details: `
+            <p>Gli <b>EJB</b> risiedono nel <i>Business Logic Layer</i> e sono gestiti dal container tramite proxy (pooling, transazioni, sicurezza, concorrenza). La classe deve essere <code>public</code>, non <code>final</code>/<code>abstract</code>, con costruttore pubblico vuoto.</p>
+            <ul>
+                <li><b><code>@Stateless</code>:</b> nessun stato conversazionale; il container usa un <b>pool</b> di istanze riutilizzabili (massima efficienza).</li>
+                <li><b><code>@Stateful</code>:</b> stato conversazionale 1:1 col client (es. carrello). Se troppi, vengono <b>passivati</b> su disco (<code>@PrePassivate</code> / <code>@PostActivate</code>, richiede oggetti <code>Serializable</code>). Termina con <code>@Remove</code>.</li>
+                <li><b><code>@Singleton</code>:</b> istanza unica condivisa (avviabile subito con <code>@Startup</code>). Concorrenza gestita dal container con <code>@Lock(LockType.WRITE)</code> / <code>@Lock(LockType.READ)</code> oppure dal bean (<code>ConcurrencyManagementType.BEAN</code>).</li>
+            </ul>
+            <hr>
+            <p><b>Viste e Invocazione:</b></p>
+            <ul>
+                <li><b><code>@Local</code> / No-Interface (default):</b> stessa JVM, nessuna serializzazione.</li>
+                <li><b><code>@Remote</code>:</b> client su JVM remota (RMI-IIOP), richiede serializzazione.</li>
+                <li><b>Invocazione:</b> via <code>@EJB</code> / <code>@Inject</code> nel container, oppure lookup JNDI standalone: <code>java:global/&lt;app&gt;/&lt;module&gt;/&lt;bean&gt;!&lt;interface&gt;</code>.</li>
+            </ul>
+        `,
+        examples: `
+<pre><code>@Singleton
+@Startup
+@ConcurrencyManagement(ConcurrencyManagementType.CONTAINER)
+public class CounterBean {
+    private int count = 0;
+
+    @Lock(LockType.WRITE)
+    public void increment() { count++; }
+
+    @Lock(LockType.READ)
+    public int getCount() { return count; }
+}</code></pre>
+        `,
+        exercises: ""
+    },
+    {
+        id: 902,
+        category: 'ejb',
+        title: "2. Sicurezza EJB e Transazioni JTA (CMT vs BMT)",
+        summary: "@RolesAllowed, SessionContext, proprietà ACID, @TransactionAttribute e rollback.",
+        details: `
+            <p><b>Modello di Autorizzazione:</b></p>
+            <ul>
+                <li><b>Dichiarativa (Preferita):</b> <code>@DeclareRoles</code>, <code>@RolesAllowed({"admin", "user"})</code>, <code>@PermitAll</code>, <code>@DenyAll</code>.</li>
+                <li><b>Programmatica:</b> tramite <code>@Resource SessionContext ctx</code> usando <code>ctx.isCallerInRole("admin")</code> e <code>ctx.getCallerPrincipal().getName()</code>.</li>
+            </ul>
+            <hr>
+            <p><b>Transazioni JTA (Proprietà ACID):</b></p>
+            <p><b>1. Container-Managed Transactions (CMT - Default):</b> configurate con <code>@TransactionAttribute</code>:</p>
+            <ul>
+                <li><code>REQUIRED</code> (default): usa la transazione esistente o ne crea una nuova.</li>
+                <li><code>REQUIRES_NEW</code>: sospende l'attuale e crea sempre una nuova transazione indipendente.</li>
+                <li><code>MANDATORY</code> (richiede tx attiva), <code>SUPPORTS</code>, <code>NOT_SUPPORTED</code>, <code>NEVER</code>.</li>
+            </ul>
+            <p><b>Regola Rollback CMT:</b> il container fa rollback automatico per <code>RuntimeException</code> (eccezioni di sistema), mentre <b>non</b> lo fa per le checked exception salvo <code>@ApplicationException(rollback = true)</code> o chiamata esplicita a <code>ctx.setRollbackOnly()</code>.</p>
+            <p><b>2. Bean-Managed Transactions (BMT):</b> <code>@TransactionManagement(TransactionManagementType.BEAN)</code> usando <code>@Resource UserTransaction tx</code> (<code>tx.begin()</code>, <code>tx.commit()</code>, <code>tx.rollback()</code>).</p>
+        `,
+        examples: `
+<pre><code>@Stateless
+@RolesAllowed({"user", "admin"})
+public class OrderService {
+    @Resource private SessionContext ctx;
+
+    @RolesAllowed("admin")
+    @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
+    public void deleteOrder(Long id) {
+        // Solo admin, in una nuova transazione indipendente
+    }
+}</code></pre>
+        `,
+        exercises: ""
+    },
+
+    // --- 10. JMS & MESSAGE-DRIVEN BEANS (Lezioni 17 & 18) ---
+    {
+        id: 1001,
+        category: 'jms',
+        title: "1. MOM, Point-to-Point (Queue), Pub/Sub (Topic) e JMS 2.0",
+        summary: "Disaccoppiamento temporale/spaziale, broker OpenMQ, Administered Objects e JMSContext.",
+        details: `
+            <p>Il <b>Message-Oriented Middleware (MOM)</b> interpone un <b>broker</b> (es. OpenMQ in GlassFish) tra mittente e destinatario, garantendo <b>disaccoppiamento temporale</b> e <b>spaziale</b>.</p>
+            <ul>
+                <li><b>Point-to-Point (Queue):</b> ogni messaggio viene consumato da <b>un solo receiver</b> (anche se più consumer ascoltano in load balancing).</li>
+                <li><b>Publish-Subscribe (Topic):</b> ogni messaggio viene consegnato a <b>tutti i subscriber</b> attivi. Con una <b>Durable Subscription</b>, il broker conserva i messaggi per il subscriber anche mentre è offline.</li>
+            </ul>
+            <hr>
+            <p><b>Oggetti Administered e Tipi di Messaggi:</b></p>
+            <p><code>ConnectionFactory</code> e <code>Destination</code> (Queue/Topic) sono configurati sul server e recuperati via JNDI o <code>@Resource(lookup = "...")</code>. Un messaggio ha <b>Header</b>, <b>Properties</b> (usate dai selettori) e <b>Body</b> (<code>TextMessage</code>, <code>ObjectMessage</code>, <code>BytesMessage</code>, <code>MapMessage</code>, <code>StreamMessage</code>).</p>
+            <p><b>JMS 2.0:</b> unifica <code>Connection</code> e <code>Session</code> in <code>JMSContext</code> (auto-closeable), semplificando invio e ricezione.</p>
+        `,
+        examples: `
+<pre><code>@Stateless
+public class ProducerEJB {
+    @Resource(lookup = "jms/javae7")
+    private ConnectionFactory cf;
+
+    @Resource(lookup = "jms/javae7Queue")
+    private Queue queue;
+
+    public void sendMessage(String text) {
+        try (JMSContext context = cf.createContext()) {
+            context.createProducer().send(queue, text);
+        }
+    }
+}</code></pre>
+        `,
+        exercises: ""
+    },
+    {
+        id: 1002,
+        category: 'jms',
+        title: "2. Affidabilità JMS e Message-Driven Beans (MDB)",
+        summary: "Selector, TTL, DeliveryMode, Acknowledge, @MessageDriven e Dead Letter Queue.",
+        details: `
+            <p><b>Meccanismi di Qualità del Servizio (QoS):</b></p>
+            <ul>
+                <li><b>Message Selector:</b> filtro SQL-like applicato dal broker sulle proprietà del messaggio (es. <code>color = 'red' AND price &gt; 100</code>).</li>
+                <li><b>Time-to-Live (TTL):</b> scadenza oltre la quale il messaggio obsoleto viene scartato o spostato in DLQ.</li>
+                <li><b>Delivery Mode:</b> <code>PERSISTENT</code> (salvato su data store, sopravvive ai crash) vs <code>NON_PERSISTENT</code>.</li>
+                <li><b>Acknowledge Mode:</b> <code>AUTO_ACKNOWLEDGE</code>, <code>CLIENT_ACKNOWLEDGE</code>, <code>DUPS_OK_ACKNOWLEDGE</code>, oppure transazionale.</li>
+                <li><b>Priorità:</b> da <code>0</code> a <code>9</code> (default <code>4</code>).</li>
+            </ul>
+            <hr>
+            <p><b>Message-Driven Beans (MDB):</b></p>
+            <p>Sono bean EJB <b>stateless</b> (richiedono Full Java EE, non EJB Lite) che fungono da <b>consumer asincroni</b> gestiti dal container. Implementano <code>MessageListener</code> (<code>onMessage</code>) e sono configurati con <code>@MessageDriven</code> e <code>@ActivationConfigProperty</code>.</p>
+            <p><b>Transazioni e Redelivery:</b> di default <code>onMessage</code> è transazionale; se lancia una <code>RuntimeException</code> o chiama <code>mdc.setRollbackOnly()</code>, il messaggio viene riconsegnato (redelivery) fino al limite configurato, finendo poi nella <b>Dead Letter Queue (DLQ)</b>.</p>
+        `,
+        examples: `
+<pre><code>@MessageDriven(activationConfig = {
+    @ActivationConfigProperty(propertyName = "destinationLookup", propertyValue = "jms/javae7Queue"),
+    @ActivationConfigProperty(propertyName = "destinationType", propertyValue = "javax.jms.Queue"),
+    @ActivationConfigProperty(propertyName = "messageSelector", propertyValue = "color = 'red'")
+})
+public class BillingMDB implements MessageListener {
+    @Resource private MessageDrivenContext mdc;
+
+    @Override
+    public void onMessage(Message message) {
+        try {
+            String txt = ((TextMessage) message).getText();
+            // Elaborazione business...
+        } catch (JMSException e) {
+            mdc.setRollbackOnly(); // Forza rollback e redelivery
+        }
     }
 }</code></pre>
         `,
