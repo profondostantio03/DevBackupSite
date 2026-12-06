@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programmazione Distribuita</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* Stile dedicato ai blocchi di codice Java / XML */
+        pre {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 14px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.88em;
+            line-height: 1.45;
+            margin: 12px 0;
+            border-left: 4px solid #3b82f6;
+        }
+        code {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+        p code, li code {
+            background: rgba(59, 130, 246, 0.12);
+            color: #1d4ed8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+    <header id="main-header"></header>
+
+    <main>
+        <div class="zoom-wrapper">
+            <button class="zoom-btn" onclick="toggleZoomMenu()" title="Zoom">🔍</button>
+            <div id="zoomActions">
+                <button class="zoom-btn" onclick="resizeText(-1)">➖</button>
+                <button class="zoom-btn" onclick="resizeText(1)">➕</button>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" onkeyup="filterNotes()" placeholder="Cerca argomento (es. RMI, Thread, Socket, CDI)...">
+        </div>
+
+        <div class="page-header">
+            <button id="backBtn" onclick="loadMacroCategories()">
+                ⬅ Categorie
+            </button>
+            <h2 id="pageTitle">Macro Aree</h2>
+            <button id="qaBtn" class="help-btn" onclick="openQaModal()" title="Domande Ripasso Orale">❓</button>
+        </div>
+        
+        <div id="math-grid" class="flashcard-grid"></div>
+
+    </main>
+
+    <div id="topicModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content glass-panel">
+            <span class="close-modal" onclick="closeModal(event)">&times;</span>
+            <h2 id="modalTitle">Titolo</h2>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal-overlay" onclick="closeEditModal(event)" style="display:none;">
+        <div class="modal-content glass-panel" style="max-width: 400px; text-align: left;">
+            <span class="close-modal" onclick="closeEditModal(event)">&times;</span>
+            <h3 style="margin-top:0;">Modifica Categoria</h3>
+            
+            <label style="display:block; margin-bottom:5px; font-weight:bold; color:#555;">Nuovo Titolo</label>
+            <input type="text" id="editTitleInput" style="width: 100%; padding: 10px; margin-bottom: 20px; border-radius: 8px; border: 1px solid #ccc;">
+            
+            <label style="display:block; margin-bottom:5px; font-weight:bold; color:#555;">Scegli Colore Sfondo</label>
+            <div class="color-picker" style="display: flex; gap: 10px; margin-bottom: 25px; justify-content: center;">
+                <div onclick="selectEditColor('style-orange')" class="color-circle style-orange-bg"></div>
+                <div onclick="selectEditColor('style-purple')" class="color-circle style-purple-bg"></div>
+                <div onclick="selectEditColor('style-blue')" class="color-circle style-blue-bg"></div>
+                <div onclick="selectEditColor('style-green')" class="color-circle style-green-bg"></div>
+                <div onclick="selectEditColor('style-dark')" class="color-circle style-dark-bg"></div>
+            </div>
+            <button onclick="saveEdit()" style="width:100%; padding:12px; background:#8b5cf6; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">SALVA MODIFICHE</button>
+        </div>
+    </div>
+
+    <div id="qaModal" class="modal-overlay" onclick="closeQaModal(event)" style="display:none;">
+        <div class="modal-content glass-panel" style="max-width: 850px; text-align: left;">
+            <span class="close-modal" onclick="closeQaModal(event)">&times;</span>
+            <h2 style="margin-top:0; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px;">Domande Ripasso Orale - PD</h2>
+            
+            <div id="qaBody" style="margin-top: 20px;">
+                
+                <!-- SEZIONE 1: CONCORRENZA E THREAD -->
+                <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #8b5cf6;">
+                    🟪 Modulo 1: Concorrenza, Processi e Thread <span class="toggle-icon">▼</span>
+                </h3>
+                <div class="qa-section-content" style="display: none;">
+                    <p><b>Qual è la differenza architetturale fondamentale tra Processo e Thread?</b></p>
+                    <div style="border-left: 4px solid #8b5cf6; padding-left: 15px; margin-bottom: 25px;">
+                        <p>Un <b>Processo</b> è un'istanza in esecuzione dotata di uno <b>spazio di indirizzamento virtuale isolato</b> (codice, heap, file descriptor) e comunica con altri processi solo tramite IPC (socket, pipe, memoria condivisa).</p>
+                        <p>Un <b>Thread</b> è un flusso di esecuzione interno a un processo: <b>non partiziona la memoria</b> (condivide heap, codice e variabili statiche con gli altri thread del processo), ma possiede in modo privato <b>Program Counter, registri CPU, TID e call-stack</b>.</p>
+                    </div>
+
+                    <p><b>Qual è la differenza tra lo stato <code>WAITING</code> e lo stato <code>BLOCKED</code> in Java?</b></p>
+                    <div style="border-left: 4px solid #8b5cf6; padding-left: 15px; margin-bottom: 25px;">
+                        <ul>
+                            <li><b><code>WAITING</code>:</b> sospensione volontaria a tempo indefinito in attesa di un evento di coordinamento. Vi si entra chiamando <code>wait()</code> (che <b>rilascia</b> il monitor dell'oggetto) o <code>join()</code>. Se ne esce tramite <code>notify()</code>/<code>notifyAll()</code> o al termine del thread atteso.</li>
+                            <li><b><code>BLOCKED</code>:</b> sospensione forzata dovuta a contesa su un lock. Vi si entra tentando di accedere a un blocco/metodo <code>synchronized</code> il cui lock intrinseco è detenuto da un altro thread. Se ne esce quando il possessore rilascia il lock e lo scheduler lo assegna al thread in attesa.</li>
+                        </ul>
+                    </div>
+
+                    <p><b>Cosa succede se si invoca <code>Thread.sleep()</code> dentro un metodo <code>synchronized</code>?</b></p>
+                    <div style="border-left: 4px solid #8b5cf6; padding-left: 15px; margin-bottom: 25px;">
+                        <p><code>Thread.sleep()</code> sospende l'esecuzione sulla CPU ma <b>non rilascia i lock intrinseci</b> acquisiti. Chiamarlo dentro una sezione critica blocca tutti gli altri thread che necessitano dello stesso monitor per tutta la durata della sleep, degradando il parallelismo e causando blocchi a cascata.</p>
+                    </div>
+
+                    <p><b>Perché la terminazione dei thread in Java è cooperativa (<code>interrupt()</code>) e non forzata (<code>stop()</code>)?</b></p>
+                    <div style="border-left: 4px solid #8b5cf6; padding-left: 15px; margin-bottom: 25px;">
+                        <p>Il metodo deprecato <code>stop()</code> terminava brutalmente il thread rilasciando immediatamente tutti i monitor detenuti, lasciando le strutture dati condivise a metà di un aggiornamento (stato inconsistente). Con <code>interrupt()</code> si imposta un flag booleano (o si solleva <code>InterruptedException</code> negli stati di attesa), permettendo al thread di completare l'operazione critica e rilasciare le risorse in modo pulito.</p>
+                    </div>
+
+                    <p><b>Che differenza c'è tra <code>t.start()</code> e <code>t.run()</code>, e tra estendere <code>Thread</code> e implementare <code>Runnable</code>?</b></p>
+                    <div style="border-left: 4px solid #8b5cf6; padding-left: 15px; margin-bottom: 35px;">
+                        <p><code>start()</code> alloca il nuovo call-stack a livello di OS e registra il thread nello scheduler in stato <code>RUNNABLE</code>; <code>run()</code> esegue invece il codice in modo sequenziale sullo stack del thread chiamante senza creare concorrenza.</p>
+                        <p>Implementare <code>Runnable</code> è preferibile perché Java non supporta l'ereditarietà multipla e perché disaccoppia il task (cosa fare) dal meccanismo di esecuzione (come eseguirlo, es. Thread Pool).</p>
+                    </div>
+                </div>
+
+                <!-- SEZIONE 2: MODELLI DI RIFERIMENTO, TRASPARENZA E MIDDLEWARE -->
+                <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #3b82f6;">
+                    🟦 Modulo 2: Modelli di Riferimento, Trasparenza e Middleware <span class="toggle-icon">▼</span>
+                </h3>
+                <div class="qa-section-content" style="display: none;">
+                    <p><b>Cos'è un Modello di Riferimento (RM-ODP) e qual è il suo rapporto con ISO/OSI?</b></p>
+                    <div style="border-left: 4px solid #3b82f6; padding-left: 15px; margin-bottom: 25px;">
+                        <p>È un'astrazione indipendente dall'implementazione definita da ISO/IEC per standardizzare i sistemi distribuiti e fornire un linguaggio comune. Si innesta sul <b>settimo livello (Application)</b> del modello ISO/OSI, espandendolo.</p>
+                    </div>
+
+                    <p><b>Quali sono le categorie di Trasparenza nei Sistemi Distribuiti?</b></p>
+                    <div style="border-left: 4px solid #3b82f6; padding-left: 15px; margin-bottom: 25px;">
+                        <ul>
+                            <li><b>Di base:</b> <i>Accesso</i> (stessa interfaccia per oggetti locali/remoti, nasconde differenze di rappresentazione dati) e <i>Locazione</i> (accesso indipendente dalla posizione fisica, uso di naming logico anziché IP).</li>
+                            <li><b>Di funzionalità:</b> <i>Migrazione</i> (spostamento dinamico di oggetti tra nodi), <i>Replica</i> (copie coerenti su più nodi), <i>Persistenza</i> (salvataggio su memoria secondaria trasparente), <i>Transazioni</i> (garanzia di coerenza in accessi concorrenti).</li>
+                            <li><b>Di efficienza:</b> <i>Scalabilità</i> (gestione carichi crescenti aggiungendo risorse senza cambiare architettura), <i>Prestazioni</i> (load balancing e ottimizzazione), <i>Malfunzionamenti</i> (fault tolerance tramite repliche e rollback).</li>
+                        </ul>
+                    </div>
+
+                    <p><b>Cos'è il Middleware e in quali 3 strati si divide?</b></p>
+                    <div style="border-left: 4px solid #3b82f6; padding-left: 15px; margin-bottom: 25px;">
+                        <p>È lo strato software tra sistema operativo e applicazione che nasconde l'eterogeneità e garantisce i requisiti non funzionali. Si divide in:</p>
+                        <ol>
+                            <li><b>Middleware di infrastruttura:</b> astrae SO e hardware, gestendo comunicazione di base e concorrenza (es. JVM).</li>
+                            <li><b>Middleware di distribuzione:</b> automatizza marshalling, multiplexing, semantica di invocazione e gestione guasti (es. RMI).</li>
+                            <li><b>Middleware per i servizi comuni di supporto:</b> offre transazioni, persistenza e sicurezza (es. container Java EE).</li>
+                        </ol>
+                    </div>
+
+                    <p><b>Quali erano i limiti dell'RPC classico e che differenza c'è tra Middleware Esplicito e Implicito?</b></p>
+                    <div style="border-left: 4px solid #3b82f6; padding-left: 15px; margin-bottom: 35px;">
+                        <p>L'RPC procedurale (anni '80) supportava solo tipi elementari (problemi con puntatori/struct), mancava di ereditarietà/polimorfismo e non gestiva le eccezioni di rete.</p>
+                        <p>Nel <b>MW Esplicito</b> lo sviluppatore invoca manualmente i servizi di sistema nel codice; nel <b>MW Implicito</b> i servizi (sicurezza, transazioni) sono configurati dichiarativamente (annotazioni/XML) e applicati automaticamente dal container tramite <i>Request Interceptor</i> tra skeleton e oggetto distribuito.</p>
+                    </div>
+                </div>
+
+                <!-- SEZIONE 3: SOCKET TCP/UDP E STREAM -->
+                <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #16a34a;">
+                    🟩 Modulo 3: Socket TCP e Stream in Java <span class="toggle-icon">▼</span>
+                </h3>
+                <div class="qa-section-content" style="display: none;">
+                    <p><b>Che differenza c'è tra <code>ServerSocket</code> e <code>Socket</code> in Java?</b></p>
+                    <div style="border-left: 4px solid #16a34a; padding-left: 15px; margin-bottom: 25px;">
+                        <ul>
+                            <li><b><code>ServerSocket</code>:</b> usato solo dal server per mettersi in ascolto su una porta locale tramite il metodo bloccante <code>accept()</code>.</li>
+                            <li><b><code>Socket</code>:</b> canale bidirezionale per lo scambio effettivo dei dati. Viene istanziato dal client per connettersi e restituito da <code>accept()</code> sul server per comunicare con quel singolo client.</li>
+                        </ul>
+                    </div>
+
+                    <p><b>Su cosa devono concordare Client e Server nella programmazione con Socket?</b></p>
+                    <div style="border-left: 4px solid #16a34a; padding-left: 15px; margin-bottom: 35px;">
+                        <p>Essendo agnostici rispetto al linguaggio, devono concordare esclusivamente sul <b>protocollo di trasporto</b> (TCP o UDP) e sul <b>numero di porta</b> (oltre all'indirizzo IP del server). Lo scambio avviene tramite <code>InputStream</code> e <code>OutputStream</code> (es. <code>ObjectInputStream</code>/<code>ObjectOutputStream</code>).</p>
+                    </div>
+                </div>
+
+                <!-- SEZIONE 4: JAVA RMI -->
+                <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #eab308;">
+                    🟨 Modulo 4: Java RMI (Architettura, Stub/Skeleton e Marshalling) <span class="toggle-icon">▼</span>
+                </h3>
+                <div class="qa-section-content" style="display: none;">
+                    <p><b>Quali regole deve rispettare un'Interfaccia Remota in Java RMI?</b></p>
+                    <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 25px;">
+                        <ol>
+                            <li>Deve estendere l'interfaccia marker <code>java.rmi.Remote</code>.</li>
+                            <li>Ogni metodo remoto deve dichiarare <code>throws java.rmi.RemoteException</code> (checked exception per gestire malfunzionamenti di rete).</li>
+                            <li>Tutti i parametri e i valori di ritorno devono essere <code>Serializable</code> (o a loro volta oggetti <code>Remote</code>).</li>
+                        </ol>
+                    </div>
+
+                    <p><b>Qual è il ruolo di Stub e Skeleton e quali sono i 3 livelli dell'architettura RMI?</b></p>
+                    <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 25px;">
+                        <p>I tre livelli sono: <b>1. Stub & Skeleton Layer</b>, <b>2. Remote Reference Layer (RRL)</b>, <b>3. Transport Layer (JRMP / IIOP)</b>.</p>
+                        <p>Lo <b>Stub</b> è il proxy lato client che esegue il <i>marshalling</i> dei parametri e invia la richiesta; lo <b>Skeleton</b> (oggi sostituito dinamicamente via reflection dal RRL) riceve i dati lato server, esegue l'<i>unmarshalling</i>, invoca il metodo reale e serializza il risultato.</p>
+                    </div>
+
+                    <p><b>Come avviene il passaggio dei parametri in Java RMI? Che differenza c'è con Java locale?</b></p>
+                    <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 25px;">
+                        <p>In Java locale gli oggetti sono passati <b>per riferimento</b>. In RMI gli oggetti locali serializzabili sono passati <b>per copia</b> (viene creata una copia deserializzata nella JVM remota; l'integrità referenziale è preservata solo all'interno della <i>singola</i> chiamata remota). Fanno eccezione gli oggetti che implementano <code>Remote</code>, che vengono sostituiti dal loro <b>Stub</b> (<code>replaceObject</code>) simulando il passaggio per riferimento.</p>
+                    </div>
+
+                    <p><b>Quali sono i 4 livelli della Sandbox di sicurezza di Java e perché serve il SecurityManager in RMI?</b></p>
+                    <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 25px;">
+                        <p>I 4 livelli sono: <b>1. Sicurezza del linguaggio</b> (tipizzazione forte, no puntatori, GC), <b>2. Class Loader</b> (separazione namespace), <b>3. Bytecode Verifier</b>, <b>4. Security Manager</b> (policy di accesso a rete e file system).</p>
+                        <p>In RMI è necessario quando si utilizza il caricamento dinamico del codice remoto tramite <code>codebase</code> per evitare <code>AccessControlException</code>.</p>
+                    </div>
+
+                    <p><b>Come si può evitare di lanciare <code>rmiregistry</code> da terminale e quali accortezze servono?</b></p>
+                    <div style="border-left: 4px solid #eab308; padding-left: 15px; margin-bottom: 35px;">
+                        <p>Si crea il registro direttamente nel server con <code>LocateRegistry.createRegistry(1099)</code> e si esporta l'oggetto con <code>UnicastRemoteObject.exportObject(service, 0)</code> (porta <code>0</code> = porta effimera libera). Attenzione: <code>exportObject</code> mantiene solo una <i>weak reference</i>, quindi l'istanza del server va salvata in una variabile <code>static</code> per evitare che il Garbage Collector la deallochi.</p>
+                    </div>
+                </div>
+
+                <!-- SEZIONE 5: JAVA EE E CONTAINER -->
+                <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #db2777;">
+                    🟧 Modulo 5: Java EE, Container e Packaging <span class="toggle-icon">▼</span>
+                </h3>
+                <div class="qa-section-content" style="display: none;">
+                    <p><b>Cosa sono i Container in Java EE e quali sono i 4 tipi principali?</b></p>
+                    <div style="border-left: 4px solid #db2777; padding-left: 15px; margin-bottom: 25px;">
+                        <p>I Container sono domini logici dell'infrastruttura che forniscono servizi sistemistici (transazioni JTA, sicurezza JAAS, persistenza JPA, injection) permettendo allo sviluppatore di scrivere solo la logica di business:</p>
+                        <ol>
+                            <li><b>Applet Container:</b> eseguito nei browser in sandbox.</li>
+                            <li><b>Application Client Container (ACC):</b> esegue client Java SE standalone (Swing/AWT) comunicando via RMI-IIOP o HTTP.</li>
+                            <li><b>Web Container:</b> gestisce il ciclo di vita di Servlet, JSP, filtri e listener.</li>
+                            <li><b>EJB Container:</b> gestisce Enterprise JavaBeans, transazioni, concorrenza e invocazioni asincrone.</li>
+                        </ol>
+                    </div>
+
+                    <p><b>Qual è la differenza tra file <code>.jar</code>, <code>.war</code> e <code>.ear</code> e chi ha precedenza tra Annotazioni e XML?</b></p>
+                    <div style="border-left: 4px solid #db2777; padding-left: 15px; margin-bottom: 35px;">
+                        <ul>
+                            <li><b><code>.jar</code>:</b> pacchetto per EJB Module (<code>META-INF/ejb-jar.xml</code>) o Application Client.</li>
+                            <li><b><code>.war</code>:</b> Web Application Module per Servlet, JSP, HTML/CSS (descrittore <code>WEB-INF/web.xml</code>, classi in <code>WEB-INF/classes</code>).</li>
+                            <li><b><code>.ear</code>:</b> Enterprise Archive che aggrega moduli EJB, moduli WAR e librerie in un unico deploy (<code>META-INF/application.xml</code>).</li>
+                        </ul>
+                        <p>In caso di conflitto, il <b>Deployment Descriptor XML ha sempre precedenza sulle annotazioni</b> (permette di riconfigurare senza ricompilare).</p>
+                    </div>
+                </div>
+
+                <!-- SEZIONE 6: CDI (CONTEXT AND DEPENDENCY INJECTION) -->
+                <h3 class="qa-section-header" onclick="toggleQaSection(this)" style="color: #0ea5e9;">
+                    🟦 Modulo 6: Context and Dependency Injection (CDI) <span class="toggle-icon">▼</span>
+                </h3>
+                <div class="qa-section-content" style="display: none;">
+                    <p><b>Cos'è la Dependency Injection (Hollywood Principle) e qual è il motto di CDI?</b></p>
+                    <div style="border-left: 4px solid #0ea5e9; padding-left: 15px; margin-bottom: 25px;">
+                        <p>Il motto di CDI è <b>"Loose coupling, strong typing"</b>. Con la DI (pattern dell'Inversion of Control), una classe non istanzia le proprie dipendenze con <code>new</code> (tight coupling), ma le dichiara con <code>@Inject</code> lasciando che sia il container a fornirle (<i>"Don't call us, we'll call you"</i>).</p>
+                    </div>
+
+                    <p><b>Quali sono gli Scope principali dei Managed Beans in CDI?</b></p>
+                    <div style="border-left: 4px solid #0ea5e9; padding-left: 15px; margin-bottom: 25px;">
+                        <ul>
+                            <li><code>@ApplicationScoped</code>: un'unica istanza condivisa per tutta la vita dell'applicazione.</li>
+                            <li><code>@SessionScoped</code>: legato alla sessione HTTP dell'utente.</li>
+                            <li><code>@RequestScoped</code>: creato e distrutto per ogni singola richiesta HTTP.</li>
+                            <li><code>@ConversationScoped</code>: controllato programmaticamente dal developer (utile per wizard multi-step).</li>
+                            <li><code>@Dependent</code>: pseudo-scope di default; vive e muore insieme al bean in cui è iniettato.</li>
+                        </ul>
+                    </div>
+
+                    <p><b>A cosa servono Qualifiers, Producers, Interceptors e Decorators in CDI?</b></p>
+                    <div style="border-left: 4px solid #0ea5e9; padding-left: 15px; margin-bottom: 35px;">
+                        <ul>
+                            <li><b>Qualifiers:</b> annotazioni custom (es. <code>@ThirteenDigits</code>) per risolvere ambiguità quando esistono più implementazioni della stessa interfaccia.</li>
+                            <li><b>Producers (<code>@Produces</code>):</b> permettono di iniettare oggetti che non sono CDI bean nativi (es. <code>java.util.logging.Logger</code>, <code>String</code>, <code>Date</code>).</li>
+                            <li><b>Interceptors (<code>@AroundInvoke</code>):</b> implementano l'AOP separando i <i>cross-cutting concerns</i> (logging, sicurezza, metriche) dalla logica di business.</li>
+                            <li><b>Decorators (<code>@Decorator</code> + <code>@Delegate</code>):</b> estendono o modificano la logica di business di un metodo specifico.</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="social-container">
+            <p>Contattami o seguimi su:</p>
+            <div class="social-icons">
+                <a href="https://www.linkedin.com/in/luigi-montuori-731637369/" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                <a href="https://www.instagram.com/profondostantio/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="https://github.com/profondostantio03" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="https://www.youtube.com/@profondostantio/videos" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                <a href="mailto:montuorildev@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p class="copyright">© 2025 Archivio di Gigi - Tutti i diritti riservati.</p>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script> 
+    <script src="pd.js"></script>
+</body>
+</html>
